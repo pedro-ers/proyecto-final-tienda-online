@@ -8,6 +8,7 @@ require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
+const authRoutes = require('./routes/authRoutes');
 
 // ============================================
 // CONFIGURACIÓN INICIAL
@@ -43,12 +44,14 @@ app.get('/api/health', (req, res) => {
 });
 
 // ============================================
-// RUTAS DEL PROYECTO (PENDIENTES)
+// RUTAS DEL PROYECTO
 // ============================================
 
-// Aquí se montarán posteriormente las rutas:
+// Rutas de autenticación.
+app.use('/auth', authRoutes);
+
+// Rutas pendientes de implementar:
 //
-// app.use('/api/auth', authRoutes);
 // app.use('/api/productos', productoRoutes);
 // app.use('/api/pedidos', pedidoRoutes);
 // app.use('/api/admin',  pedidoAdminRoutes);
