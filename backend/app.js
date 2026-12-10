@@ -9,6 +9,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const path = require('path');
+const authRoutes = require('./routes/authRoutes');
 const productoRoutes = require('./routes/productoRoutes');
 
 // ============================================
@@ -51,16 +52,15 @@ app.get('/api/health', (req, res) => {
 // RUTAS DEL PROYECTO
 // ============================================
 
-// Aquí se montarán las rutas restantes del proyecto.
+// Rutas de autenticación.
+app.use('/auth', authRoutes);
 
 // Rutas de productos.
 app.use('/productos', productoRoutes);
 
-// Rutas pendientes de integración:
+// Rutas pendientes de implementar (sin prefijo /api, según el enunciado):
 //
-// app.use('/api/auth', authRoutes);
-// app.use('/api/pedidos', pedidoRoutes);
-// app.use('/api/admin', pedidoAdminRoutes);
+// app.use('/pedidos', pedidoRoutes);
 //
 // Importar los archivos correspondientes cuando estén creados.
 
