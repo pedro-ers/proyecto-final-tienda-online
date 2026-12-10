@@ -139,7 +139,6 @@ exports.crear = async (req, res) => {
             return fallo(res, 400, 'La foto del producto es obligatoria');
         }
 
-        // req.body es undefined si la petición llega sin cuerpo.
         const { nombre, descripcion, precio, categoria, stock } = req.body || {};
 
         const producto = await Producto.create({

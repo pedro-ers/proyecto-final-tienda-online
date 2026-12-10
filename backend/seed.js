@@ -68,10 +68,9 @@ const guardarUsuario = async (datos) => {
 };
 
 // ============================================================
-// BLOQUE DE PRODUCTOS (integrante 2)
+// PRODUCTOS DE PRUEBA
 // ============================================================
 
-// Las fotos están en backend/uploads/.
 const PRODUCTOS = [
     {
         nombre: 'Mouse Gamer',
@@ -123,7 +122,6 @@ const PRODUCTOS = [
     }
 ];
 
-// Borra los productos anteriores para no duplicarlos y crea los nuevos.
 const sembrarProductos = async () => {
     await Producto.deleteMany({});
     const creados = await Producto.insertMany(PRODUCTOS);
