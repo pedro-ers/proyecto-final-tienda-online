@@ -139,7 +139,8 @@ exports.crear = async (req, res) => {
             return fallo(res, 400, 'La foto del producto es obligatoria');
         }
 
-        const { nombre, descripcion, precio, categoria, stock } = req.body;
+        // req.body es undefined si la petición llega sin cuerpo.
+        const { nombre, descripcion, precio, categoria, stock } = req.body || {};
 
         const producto = await Producto.create({
             nombre,
@@ -186,10 +187,11 @@ exports.actualizar = async (req, res) => {
         }
 
         const imagenAnterior = producto.imagen;
+        const body = req.body || {};
 
         ['nombre', 'descripcion', 'precio', 'categoria', 'stock'].forEach((campo) => {
-            if (req.body[campo] !== undefined) {
-                producto[campo] = req.body[campo];
+            if (body[campo] !== undefined) {
+                producto[campo] = body[campo];
             }
         });
 
