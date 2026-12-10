@@ -9,6 +9,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const authRoutes = require('./routes/authRoutes');
+const sesionAdminRoutes = require('./routes/sesionAdminRoutes');
 
 // ============================================
 // CONFIGURACIÓN INICIAL
@@ -49,6 +50,7 @@ app.get('/api/health', (req, res) => {
 
 // Rutas de autenticación.
 app.use('/auth', authRoutes);
+app.use('/admin', sesionAdminRoutes);
 
 // Rutas pendientes de implementar:
 //
