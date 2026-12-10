@@ -8,6 +8,8 @@ require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
+const path = require('path');
+const productoRoutes = require('./routes/productoRoutes');
 
 // ============================================
 // CONFIGURACIÓN INICIAL
@@ -27,6 +29,9 @@ app.use(express.json());
 // Permite solicitudes desde otros orígenes (frontend).
 app.use(cors());
 
+// Permite acceder a las fotografías almacenadas en uploads.
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
 // ============================================
 // RUTA DE VERIFICACIÓN
 // ============================================
@@ -43,15 +48,19 @@ app.get('/api/health', (req, res) => {
 });
 
 // ============================================
-// RUTAS DEL PROYECTO (PENDIENTES)
+// RUTAS DEL PROYECTO
 // ============================================
 
-// Aquí se montarán posteriormente las rutas:
+// Aquí se montarán las rutas restantes del proyecto.
+
+// Rutas de productos.
+app.use('/productos', productoRoutes);
+
+// Rutas pendientes de integración:
 //
 // app.use('/api/auth', authRoutes);
-// app.use('/api/productos', productoRoutes);
 // app.use('/api/pedidos', pedidoRoutes);
-// app.use('/api/admin',  pedidoAdminRoutes);
+// app.use('/api/admin', pedidoAdminRoutes);
 //
 // Importar los archivos correspondientes cuando estén creados.
 
