@@ -45,7 +45,7 @@ export function ProgresoPedido({ estado, compacto = false }) {
     </ol>;
 }
 
-export function Dialogo({ titulo, descripcion, cerrar, children, amplio = false, detalle = false }) {
+export function Dialogo({ titulo, descripcion, cerrar, children, amplio = false, detalle = false, ocupado = false }) {
     const dialogo = useRef(null);
     const espera = useRef(null);
     const tituloId = useId();
@@ -57,7 +57,7 @@ export function Dialogo({ titulo, descripcion, cerrar, children, amplio = false,
     }, []);
 
     function solicitarCierre() {
-        if (espera.current !== null) return;
+        if (ocupado || espera.current !== null) return;
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             dialogo.current.close();
             return;
@@ -74,7 +74,7 @@ export function Dialogo({ titulo, descripcion, cerrar, children, amplio = false,
             <div className="dialogo-contenido">
                 <header className="dialogo-cabecera">
                     <div><h2 id={tituloId}>{titulo}</h2><p id={descripcionId}>{descripcion}</p></div>
-                    <button type="button" className="boton-icono" aria-label="Cerrar" onClick={solicitarCierre} autoFocus>×</button>
+                    <button type="button" className="boton-icono" aria-label="Cerrar" disabled={ocupado} onClick={solicitarCierre} autoFocus>×</button>
                 </header>
                 {children(solicitarCierre)}
             </div>

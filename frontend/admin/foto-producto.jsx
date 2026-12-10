@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Foto, Icono } from './elementos.jsx';
 
-const tiposPermitidos = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+const tiposPermitidos = ['image/jpeg', 'image/png', 'image/webp'];
 
-export function FotoProducto({ inicial, alCambiar }) {
+export function FotoProducto({ inicial, alCambiar, alCargar, conservarInicial }) {
     const entrada = useRef(null);
     const botonElegir = useRef(null);
     const botonReemplazar = useRef(null);
@@ -29,11 +29,19 @@ export function FotoProducto({ inicial, alCambiar }) {
         const [archivo] = archivos;
         if (archivos.length !== 1 || !tiposPermitidos.includes(archivo.type)) {
             fijarCargando(false);
-            fijarError('Selecciona una sola imagen JPG, PNG, WebP o AVIF.');
+            alCargar(false);
+            fijarError('Selecciona una sola imagen JPG, PNG o WebP.');
+            return;
+        }
+        if (archivo.size > 5 * 1024 * 1024) {
+            fijarCargando(false);
+            alCargar(false);
+            fijarError('La imagen no puede superar los 5 MB.');
             return;
         }
 
         fijarCargando(true);
+        alCargar(true);
         const url = URL.createObjectURL(archivo);
         const candidata = new Image();
         candidata.src = url;
@@ -48,13 +56,16 @@ export function FotoProducto({ inicial, alCambiar }) {
             urlLocal.current = url;
             fijarImagen({ url });
             fijarNombreArchivo(archivo.name);
-            alCambiar();
+            alCambiar(archivo);
             if (devolverFoco) requestAnimationFrame(() => botonReemplazar.current?.focus());
         } catch {
             URL.revokeObjectURL(url);
             if (solicitud === revision.current) fijarError('No pudimos abrir esa imagen. Selecciona otro archivo.');
         } finally {
-            if (solicitud === revision.current) fijarCargando(false);
+            if (solicitud === revision.current) {
+                fijarCargando(false);
+                alCargar(false);
+            }
         }
     }
 
@@ -62,12 +73,13 @@ export function FotoProducto({ inicial, alCambiar }) {
         revision.current += 1;
         URL.revokeObjectURL(urlLocal.current);
         urlLocal.current = '';
-        fijarImagen(null);
+        fijarImagen(conservarInicial ? inicial : null);
         fijarNombreArchivo('');
         fijarError('');
         fijarCargando(false);
-        alCambiar();
-        requestAnimationFrame(() => botonElegir.current?.focus());
+        alCargar(false);
+        alCambiar(null);
+        requestAnimationFrame(() => (botonElegir.current || botonReemplazar.current)?.focus());
     }
 
     return <section className="formulario-foto" aria-label="Fotografía del producto">
@@ -91,10 +103,10 @@ export function FotoProducto({ inicial, alCambiar }) {
             <span className="foto-archivo" title={nombreArchivo}>{nombreArchivo || (imagen ? 'Fotografía actual' : 'Vista previa local')}</span>
             {imagen && <div className="foto-acciones">
                 <button ref={botonReemplazar} type="button" className="boton boton--texto" onClick={() => entrada.current.click()}>Reemplazar</button>
-                <button type="button" className="boton boton--texto texto-peligro" onClick={retirar}>Retirar</button>
+                {(!conservarInicial || nombreArchivo) && <button type="button" className="boton boton--texto texto-peligro" onClick={retirar}>Retirar</button>}
             </div>}
         </div>
-        <p className="ayuda-campo" id="formatos-foto">JPG, PNG, WebP o AVIF.</p>
+        <p className="ayuda-campo" id="formatos-foto">JPG, PNG o WebP. Máximo 5 MB.</p>
         {error && <p className="error-campo" role="alert">{error}</p>}
     </section>;
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { AccesoAdmin } from './acceso.jsx';
 import { DetallePedido, FormularioProducto, RevisarEliminacion } from './dialogos.jsx';
 import { Icono } from './elementos.jsx';
 import { disponibilidad, disponibilidades, estadosPedido, numero } from './formato.js';
@@ -15,7 +16,7 @@ const titulos = {
 const seccionActual = () => location.hash === '#pedidos' ? 'pedidos' : 'productos';
 const normalizar = (valor) => valor.toLocaleLowerCase('es').normalize('NFD').replace(/\p{Diacritic}/gu, '');
 
-function EstadoVista({ fase, seccion, reintentar, limpiar }) {
+function EstadoVista({ fase, seccion, reintentar, limpiar, error }) {
     if (fase === 'carga') {
         return <div className="tabla-esqueleto" role="status">
             <span className="solo-lectores">Cargando registros</span>
@@ -24,7 +25,7 @@ function EstadoVista({ fase, seccion, reintentar, limpiar }) {
     }
 
     const mensajes = {
-        error: ['No se pudieron cargar los registros', 'Intenta cargarlos de nuevo.'],
+        error: ['No se pudieron cargar los registros', error || 'Intenta cargarlos de nuevo.'],
         pendiente: [`API de ${seccion} pendiente`, 'Los registros aparecerán cuando el servicio esté conectado.'],
         sinRegistros: [`Aún no hay ${seccion}`, 'Los registros nuevos aparecerán aquí.'],
         sinResultados: ['No hay coincidencias', 'Cambia la búsqueda o restablece los filtros.']
@@ -69,7 +70,7 @@ function ResumenRegistros({ esProductos, registros }) {
     </dl>;
 }
 
-function Registros({ seccion, abrir }) {
+function Registros({ seccion, abrir, token, revision, alDisponibilidad }) {
     const esProductos = seccion === 'productos';
     const [datos, fijarDatos] = useState({ fase: 'carga', registros: [] });
     const [consulta, fijarConsulta] = useState('');
@@ -79,11 +80,17 @@ function Registros({ seccion, abrir }) {
 
     useEffect(() => {
         let vigente = true;
-        cargarRegistros(seccion).then(({ disponible, registros }) => {
-            if (vigente) fijarDatos({ fase: disponible ? 'listo' : 'pendiente', registros });
-        }).catch(() => { if (vigente) fijarDatos({ fase: 'error', registros: [] }); });
+        cargarRegistros(seccion, token).then(({ disponible, registros }) => {
+            if (!vigente) return;
+            fijarDatos({ fase: disponible ? 'listo' : 'pendiente', registros });
+            alDisponibilidad(disponible ? seccion : null);
+        }).catch((error) => {
+            if (!vigente) return;
+            fijarDatos({ fase: 'error', registros: [], error: error.message });
+            alDisponibilidad(null);
+        });
         return () => { vigente = false; };
-    }, [seccion, intento]);
+    }, [seccion, intento, token, revision, alDisponibilidad]);
 
     const { registros } = datos;
     const mayorStock = esProductos ? registros.reduce((mayor, registro) => Math.max(mayor, registro.stock), 0) : 0;
@@ -153,7 +160,7 @@ function Registros({ seccion, abrir }) {
                                 : <TablaPedidos pedidos={visibles} mostrarDetalle={(registro) => abrir({ tipo: 'pedido', registro })} />}
                         </div>
                     </>
-                ) : <EstadoVista fase={faseVista} seccion={seccion} reintentar={reintentar} limpiar={limpiar} />}
+                ) : <EstadoVista fase={faseVista} seccion={seccion} reintentar={reintentar} limpiar={limpiar} error={datos.error} />}
                 {datos.fase === 'listo' && <footer className="registros-pie">
                     {visibles.length} {visibles.length === 1 ? esProductos ? 'producto' : 'pedido' : seccion}
                 </footer>}
@@ -162,15 +169,19 @@ function Registros({ seccion, abrir }) {
     );
 }
 
-function Panel() {
+function Panel({ token, salir }) {
     const [seccion, fijarSeccion] = useState(seccionActual);
     const [dialogo, fijarDialogo] = useState(null);
+    const [disponible, fijarDisponible] = useState(null);
+    const [revision, fijarRevision] = useState(0);
+    const [aviso, fijarAviso] = useState('');
 
     useEffect(() => {
         const actualizar = () => {
             if (location.hash === '#contenido') return;
             fijarSeccion(seccionActual());
             fijarDialogo(null);
+            fijarAviso('');
             window.scrollTo(0, 0);
         };
         window.addEventListener('hashchange', actualizar);
@@ -179,6 +190,11 @@ function Panel() {
 
     const { titulo, descripcion } = titulos[seccion];
     const cerrar = () => fijarDialogo(null);
+    function alCompletar(mensaje) {
+        fijarAviso(mensaje);
+        fijarRevision((anterior) => anterior + 1);
+        cerrar();
+    }
 
     return (
         <>
@@ -191,7 +207,8 @@ function Panel() {
                             <Icono tipo={id === 'productos' ? 'caja' : 'lista'} />{datos.menu}
                         </a>)}
                     </nav>
-                    <span className={`entorno${demostracion ? ' entorno--demo' : ''}`}>{demostracion ? 'Demostración local' : 'Administración'}</span>
+                    {demostracion ? <span className="entorno entorno--demo">Demostración local</span>
+                        : <button type="button" className="entorno" onClick={salir}>Cerrar sesión</button>}
                 </div>
             </header>
             <main id="contenido" tabIndex="-1">
@@ -199,19 +216,24 @@ function Panel() {
                     <div className="encabezado">
                         <div className="ancho encabezado-contenido">
                             <div><h1>{titulo}</h1><p>{descripcion}</p></div>
-                            {seccion === 'productos' && <button type="button" className="boton boton--primario" onClick={() => fijarDialogo({ tipo: 'producto' })}>
+                            {seccion === 'productos' && <button type="button" className="boton boton--primario" disabled={disponible !== seccion} onClick={() => fijarDialogo({ tipo: 'producto' })}>
                                 <span aria-hidden="true" className="mas">+</span> Nuevo producto
                             </button>}
                         </div>
                     </div>
-                    <div className="ancho cuerpo"><Registros key={seccion} seccion={seccion} abrir={fijarDialogo} /></div>
+                    <div className="ancho cuerpo">
+                        {aviso && <div className="aviso-exito" role="status">{aviso}</div>}
+                        <Registros key={seccion} seccion={seccion} abrir={fijarDialogo} token={token} revision={revision} alDisponibilidad={fijarDisponible} />
+                    </div>
                 </div>
             </main>
-            {dialogo?.tipo === 'producto' && <FormularioProducto producto={dialogo.registro} cerrar={cerrar} />}
-            {dialogo?.tipo === 'eliminar' && <RevisarEliminacion producto={dialogo.registro} cerrar={cerrar} />}
-            {dialogo?.tipo === 'pedido' && <DetallePedido pedido={dialogo.registro} cerrar={cerrar} />}
+            {dialogo?.tipo === 'producto' && <FormularioProducto producto={dialogo.registro} token={token} cerrar={cerrar} alCompletar={alCompletar} />}
+            {dialogo?.tipo === 'eliminar' && <RevisarEliminacion producto={dialogo.registro} token={token} cerrar={cerrar} alCompletar={alCompletar} />}
+            {dialogo?.tipo === 'pedido' && <DetallePedido pedido={dialogo.registro} token={token} cerrar={cerrar} alCompletar={alCompletar} />}
         </>
     );
 }
 
-createRoot(document.getElementById('admin')).render(<Panel />);
+createRoot(document.getElementById('admin')).render(demostracion ? <Panel /> : <AccesoAdmin>
+    {(sesion) => <Panel {...sesion} />}
+</AccesoAdmin>);
