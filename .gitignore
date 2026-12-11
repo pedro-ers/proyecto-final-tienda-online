@@ -3,3 +3,6 @@ node_modules/
 
 # Variables de entorno
 .env
+
+# Fotografías hechas durante las pruebas
+backend/uploads/producto-*

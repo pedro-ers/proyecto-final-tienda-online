@@ -7,9 +7,11 @@ require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
+const path = require('path');
 const { conectarDB } = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const sesionAdminRoutes = require('./routes/sesionAdminRoutes');
+const productoRoutes = require('./routes/productoRoutes');
 
 // ============================================
 // CONFIGURACIÓN INICIAL
@@ -31,6 +33,9 @@ app.use(express.json());
 
 // Permite solicitudes desde otros orígenes (frontend React + Vite).
 app.use(cors());
+
+// Permite acceder a las fotografías almacenadas en uploads.
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // ============================================
 // RUTA DE VERIFICACIÓN
@@ -55,11 +60,12 @@ app.get('/api/health', (req, res) => {
 app.use('/auth', authRoutes);
 app.use('/admin', sesionAdminRoutes);
 
-// Rutas pendientes de implementar:
+// Rutas de productos.
+app.use('/productos', productoRoutes);
+
+// Rutas pendientes de implementar (sin prefijo /api, según el enunciado):
 //
-// app.use('/api/productos', productoRoutes);
-// app.use('/api/pedidos', pedidoRoutes);
-// app.use('/api/admin',  pedidoAdminRoutes);
+// app.use('/pedidos', pedidoRoutes);
 //
 // Importar los archivos correspondientes cuando estén creados.
 
