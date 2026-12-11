@@ -6,11 +6,9 @@ import { defineConfig } from 'vite'
 // Vite sirve la app React en el puerto 5173 y redirige las rutas de la API
 // al backend Express del puerto 3000. Así se evita CORS.
 //
-// /admin también es una página de React: al abrirla o recargarla en el
-// navegador se sirve la app, y solo las peticiones de datos van al backend.
+// De /admin solo va al backend /admin/sesion: el resto son páginas de
+// React y archivos de frontend/admin que sirve Vite.
 const backend = { target: 'http://localhost:3000', changeOrigin: true }
-
-const pideHtml = (req) => req.headers.accept?.includes('text/html')
 //
 // El proyecto tiene cuatro entradas:
 //   - index.html         -> tienda (React Router)
@@ -26,10 +24,7 @@ export default defineConfig({
       '/productos': backend,
       '/pedidos': backend,
       '/uploads': backend,
-      '/admin': {
-        ...backend,
-        bypass: (req) => (pideHtml(req) ? '/index.html' : undefined),
-      },
+      '/admin/sesion': backend,
     },
   },
   build: {

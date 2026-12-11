@@ -15,7 +15,7 @@ export const tokenGuardado = () => {
     try { return localStorage.getItem('token'); } catch { return null; }
 };
 
-export const irALogin = () => { window.location.href = 'login.html'; };
+export const irALogin = () => { window.location.href = '/login'; };
 
 // Una ruta mal formada no debe romper la pantalla.
 export const fotoUrl = (ruta) => {

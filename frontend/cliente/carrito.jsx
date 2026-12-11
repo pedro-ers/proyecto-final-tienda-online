@@ -91,7 +91,7 @@ function PaginaCarrito() {
 
                 {items.length === 0 ? (
                     <div className="vacio">
-                        Tu carrito está vacío. <a href="../index.html">Explorar el catálogo</a>
+                        Tu carrito está vacío. <a href="/catalogo">Explorar el catálogo</a>
                     </div>
                 ) : (
                     <>

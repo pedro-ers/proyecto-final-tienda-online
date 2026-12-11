@@ -91,7 +91,7 @@ function PaginaPedidos() {
                 {fase === 'listo' && visibles.length === 0 && (
                     <div className="vacio">
                         {pedidos.length === 0
-                            ? <>Aún no has hecho pedidos. <a href="../index.html">Ir al catálogo</a></>
+                            ? <>Aún no has hecho pedidos. <a href="/catalogo">Ir al catálogo</a></>
                             : 'No hay coincidencias. Cambia la búsqueda o el filtro.'}
                     </div>
                 )}
