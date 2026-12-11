@@ -1,14 +1,10 @@
 // ============================================================
-// SEED DE USUARIOS DE PRUEBA
+// SEED DE DATOS DE PRUEBA
 // ------------------------------------------------------------
-// Crea o actualiza ÚNICAMENTE estos dos usuarios:
+// Borra los usuarios y los productos, y crea:
 //   - admin@tienda.com    / admin123    / rol admin
 //   - cliente@tienda.com  / cliente123  / rol cliente
-//
-// No borra ningún usuario (los productos sí se reemplazan, ver
-// bloque de productos). Si un email ya existe, actualiza sus
-// datos para garantizar que las credenciales documentadas
-// funcionen siempre.
+//   - 6 productos con foto (ver bloque de productos)
 //
 // Uso:
 //   npm run seed
@@ -41,31 +37,20 @@ const USUARIOS = [
 // Misma normalización que aplica el modelo y el registro.
 const normalizarEmail = (email) => email.trim().toLowerCase();
 
-// Crea el usuario o, si el email ya existe, actualiza nombre,
-// contraseña y rol. Devuelve la acción realizada para el log.
-const guardarUsuario = async (datos) => {
-    // Hashear SIEMPRE antes de guardar. Nunca texto plano.
-    const passwordHash = await hashearPassword(datos.password);
-    const email = normalizarEmail(datos.email);
-    const nombre = datos.nombre.trim();
+const sembrarUsuarios = async () => {
+    await Usuario.deleteMany({});
 
-    const existente = await Usuario.findOne({ email });
-
-    if (existente) {
-        existente.nombre = nombre;
-        existente.password = passwordHash;
-        existente.rol = datos.rol;
-        await existente.save();
-        return 'actualizado';
+    for (const datos of USUARIOS) {
+        // Hashear SIEMPRE antes de guardar. Nunca texto plano.
+        const email = normalizarEmail(datos.email);
+        await Usuario.create({
+            nombre: datos.nombre.trim(),
+            email,
+            password: await hashearPassword(datos.password),
+            rol: datos.rol
+        });
+        console.log(`- ${email} (${datos.rol}): creado`);
     }
-
-    await Usuario.create({
-        nombre,
-        email,
-        password: passwordHash,
-        rol: datos.rol
-    });
-    return 'creado';
 };
 
 // ============================================================
@@ -141,22 +126,14 @@ const ejecutarSeed = async () => {
         await conectarDB();
         console.log('MongoDB conectado para el seed');
 
-        for (const usuario of USUARIOS) {
-            const accion = await guardarUsuario(usuario);
-            console.log(`- ${usuario.email} (${usuario.rol}): ${accion}`);
-        }
-
+        await sembrarUsuarios();
         await sembrarProductos();
 
-        console.log('Seed completado. No se borró ningún usuario.');
+        console.log('Seed completado.');
         console.log('Credenciales: admin@tienda.com / admin123 y cliente@tienda.com / cliente123');
 
     } catch (error) {
-        if (error.code === 11000) {
-            console.error('Error: ya existe un usuario con ese email (índice único).');
-        } else {
-            console.error('Error al ejecutar el seed:', error.message);
-        }
+        console.error('Error al ejecutar el seed:', error.message);
         process.exitCode = 1;
 
     } finally {

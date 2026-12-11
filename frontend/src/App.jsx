@@ -6,6 +6,8 @@ import { useAuth } from './context/useAuth'
 import Login from './pages/Login'
 import Registro from './pages/Registro'
 import Perfil from './pages/Perfil'
+import Catalogo from './pages/Catalogo'
+import DetalleProducto from './pages/DetalleProducto'
 import './App.css'
 
 // El panel admin se carga aparte para que la tienda no arrastre su CSS ni su código.
@@ -28,7 +30,7 @@ function Inicio() {
 
   if (!usuario) return <Navigate to="/login" replace />
 
-  return <Navigate to={esAdmin ? '/admin' : '/perfil'} replace />
+  return <Navigate to={esAdmin ? '/admin' : '/catalogo'} replace />
 }
 
 export default function App() {
@@ -46,6 +48,8 @@ export default function App() {
       <Route path="/" element={<Inicio />} />
       <Route path="/login" element={<Login />} />
       <Route path="/registro" element={<Registro />} />
+      <Route path="/catalogo" element={<Catalogo />} />
+      <Route path="/producto/:id" element={<DetalleProducto />} />
       <Route
         path="/perfil"
         element={

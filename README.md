@@ -26,7 +26,7 @@ npm --prefix frontend run dev
 
 El panel está en `http://127.0.0.1:5173/admin` (la ruta antigua `pages/admin.html` redirige allí). Usa la API local en `http://127.0.0.1:3000` durante el desarrollo. Si el backend corre en otro origen, configurar `VITE_API_URL` en `frontend/.env` y reiniciar Vite. El panel solicita `/productos` de forma predeterminada. Si el equipo monta productos bajo `/api/productos`, configurar `VITE_PRODUCTOS_RUTA=/api/productos`.
 
-Para crear usuarios de prueba, ejecutar `npm run seed` desde `backend` con la conexión apuntando a una base desechable. El seed vuelve a establecer los datos de sus cuentas de prueba.
+Para cargar los datos de prueba, ejecutar `npm run seed` desde `backend` con la conexión apuntando a una base desechable. El seed borra los usuarios y los productos existentes y vuelve a crearlos.
 
 ## Backend de autenticación y usuarios
 
@@ -120,7 +120,7 @@ curl http://localhost:3000/auth/sesion \
 
 ### Seed de usuarios
 
-`npm run seed` crea o actualiza **únicamente** las cuentas documentadas. No elimina usuarios, productos ni pedidos, y puede ejecutarse varias veces sin duplicar registros.
+`npm run seed` borra los usuarios existentes y crea **únicamente** las cuentas documentadas. Puede ejecutarse varias veces sin duplicar registros.
 
 | Cuenta | Email | Contraseña | Rol |
 | --- | --- | --- | --- |

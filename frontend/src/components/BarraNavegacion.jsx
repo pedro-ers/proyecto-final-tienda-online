@@ -16,7 +16,7 @@ export default function BarraNavegacion() {
 
   // El logotipo lleva a la página principal de cada rol, ya que la
   // antigua página de inicio se eliminó.
-  const inicio = !usuario ? '/login' : esAdmin ? '/admin' : '/perfil'
+  const inicio = !usuario ? '/login' : esAdmin ? '/admin' : '/catalogo'
 
   return (
     <header className="navbar">
@@ -33,6 +33,8 @@ export default function BarraNavegacion() {
 
       <nav className="navbar-enlaces" aria-label="Navegación de la tienda">
         {esAdmin && <NavLink to="/admin">Panel admin</NavLink>}
+        <NavLink to="/catalogo">Catálogo</NavLink>
+        {!esAdmin && <a href="/pages/carrito.html">Carrito</a>}
 
         {usuario ? (
           <>

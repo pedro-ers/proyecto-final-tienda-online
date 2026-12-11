@@ -3,8 +3,8 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 // Configuración de desarrollo:
-// Vite sirve la app React en el puerto 5173 y redirige /auth y /api
-// al backend Express del puerto 3000. Así se evita CORS.
+// Vite sirve la app React en el puerto 5173 y redirige /auth, /api,
+// /productos y /uploads al backend Express del puerto 3000. Así se evita CORS.
 //
 // El proyecto tiene cuatro entradas:
 //   - index.html         -> tienda (React Router)
@@ -20,6 +20,14 @@ export default defineConfig({
         changeOrigin: true,
       },
       '/api': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+      },
+      '/productos': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+      },
+      '/uploads': {
         target: 'http://localhost:3000',
         changeOrigin: true,
       },
