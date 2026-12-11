@@ -22,6 +22,14 @@
   width: 100%;
 }
 
+/* La pantalla de autenticación ocupa todo el alto disponible. */
+.auth-host {
+  flex: 1;
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+}
+
 .cargando {
   padding: 3rem 1.5rem;
   color: var(--texto-suave);
@@ -165,27 +173,8 @@
 }
 
 /* ============================================
-   HOME / HERO
+   ACCIONES
    ============================================ */
-
-.hero {
-  max-width: 720px;
-}
-
-.eyebrow {
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--acento);
-  margin-bottom: 0.8rem;
-}
-
-.hero-texto {
-  color: var(--texto-suave);
-  font-size: 1.05rem;
-  max-width: 60ch;
-}
 
 .acciones {
   display: flex;

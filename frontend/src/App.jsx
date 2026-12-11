@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import BarraNavegacion from './components/BarraNavegacion'
 import RutaProtegida from './components/RutaProtegida'
-import Home from './pages/Home'
+import { useAuth } from './context/useAuth'
 import Login from './pages/Login'
 import Registro from './pages/Registro'
 import Perfil from './pages/Perfil'
@@ -21,13 +21,29 @@ function Footer() {
   )
 }
 
+// El inicio de sesión es la puerta de entrada. Si ya hay una sesión
+// activa, cada usuario vuelve directamente a su página principal.
+function Inicio() {
+  const { usuario, esAdmin } = useAuth()
+
+  if (!usuario) return <Navigate to="/login" replace />
+
+  return <Navigate to={esAdmin ? '/admin' : '/perfil'} replace />
+}
+
 export default function App() {
   const { pathname } = useLocation()
-  const enAdmin = pathname === '/admin' || pathname.startsWith('/admin/')
+  // Normaliza la barra final para que /login/ y /registro/ se traten
+  // igual que /login y /registro.
+  const ruta = pathname.replace(/\/+$/, '') || '/'
+  const enAdmin = ruta === '/admin' || ruta.startsWith('/admin/')
+  // La portada, el login y el registro usan una pantalla propia a página
+  // completa, sin la barra ni el pie de la tienda.
+  const enAuth = ruta === '/' || ruta === '/login' || ruta === '/registro'
 
   const rutas = (
     <Routes>
-      <Route path="/" element={<Home />} />
+      <Route path="/" element={<Inicio />} />
       <Route path="/login" element={<Login />} />
       <Route path="/registro" element={<Registro />} />
       <Route
@@ -88,15 +104,17 @@ export default function App() {
 
   return (
     <div className="app">
-      {!enAdmin && <BarraNavegacion />}
+      {!enAdmin && !enAuth && <BarraNavegacion />}
 
       {enAdmin ? (
         <div className="admin-host">{rutas}</div>
+      ) : enAuth ? (
+        <main className="auth-host">{rutas}</main>
       ) : (
         <main className="contenido">{rutas}</main>
       )}
 
-      {!enAdmin && <Footer />}
+      {!enAdmin && !enAuth && <Footer />}
     </div>
   )
 }

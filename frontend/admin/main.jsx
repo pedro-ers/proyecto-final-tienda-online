@@ -206,7 +206,7 @@ function Panel({ seccion, token, salir }) {
             <a className="saltar" href="#contenido">Saltar al contenido</a>
             <header className="barra">
                 <div className="ancho barra-contenido">
-                    <Link to="/" className="marca" aria-label="NEXO, volver a la tienda" title="Volver a la tienda">
+                    <Link to="/" className="marca" aria-label="NEXO, ir al inicio del panel" title="Ir al inicio del panel">
                         <span aria-hidden="true" className="marca-signo">N</span><span>NEXO</span>
                     </Link>
                     <nav aria-label="Secciones administrativas" className="navegacion">

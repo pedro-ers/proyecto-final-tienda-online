@@ -1,8 +1,16 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 
 export default function Perfil() {
-  const { usuario, logout } = useAuth()
+  const { usuario, esAdmin, logout } = useAuth()
+  const navigate = useNavigate()
+
+  const cerrarSesion = () => {
+    logout()
+    // Cierre de sesión explícito: no depende de que RutaProtegida
+    // reaccione al cambio de estado.
+    navigate('/login', { replace: true })
+  }
 
   return (
     <section className="panel">
@@ -37,10 +45,12 @@ export default function Perfil() {
       </dl>
 
       <div className="acciones">
-        <Link className="btn btn-secundario" to="/">
-          Volver al inicio
-        </Link>
-        <button className="btn btn-peligro" onClick={logout}>
+        {esAdmin && (
+          <Link className="btn btn-secundario" to="/admin">
+            Ir al panel
+          </Link>
+        )}
+        <button className="btn btn-peligro" onClick={cerrarSesion}>
           Cerrar sesión
         </button>
       </div>
