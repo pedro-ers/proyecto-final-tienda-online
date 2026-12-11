@@ -75,7 +75,7 @@ h1, h2, p { margin: 0; }
 .encabezado { position: relative; isolation: isolate; overflow: hidden; color: var(--grafito); background: var(--porcelana); }
 .encabezado::before { position: absolute; z-index: -1; top: 0; right: var(--margen); bottom: 0; width: min(26rem, 46vw); background-image: radial-gradient(var(--circuito) 1px, transparent 1px); background-size: 0.8rem 0.8rem; mask-image: linear-gradient(90deg, transparent, #000 66%); content: ""; }
 .encabezado-contenido { min-height: 8.1rem; display: flex; align-items: center; justify-content: space-between; gap: var(--s-5); padding-block: var(--s-5); }
-.encabezado h1 { display: flex; align-items: center; gap: var(--s-3); font-size: clamp(2.25rem, 3.5vw, 3.6rem); font-weight: 780; line-height: 1.04; letter-spacing: -0.06em; }
+.encabezado h1 { display: flex; align-items: center; gap: var(--s-3); color: var(--grafito); font-size: clamp(2.25rem, 3.5vw, 3.6rem); font-weight: 780; line-height: 1.04; letter-spacing: -0.06em; }
 .encabezado h1::before { display: block; width: 0.28rem; height: 0.53em; border-radius: var(--pildora); background: var(--ambar); content: ""; }
 .encabezado p { margin-top: var(--s-2); color: var(--texto-secundario); font-size: 0.96rem; }
 .cuerpo { padding-bottom: var(--s-10); }
