@@ -1,13 +1,37 @@
 // CONTROLADOR DE PEDIDOS DEL CLIENTE
 
+const mongoose = require('mongoose');
 const Pedido = require('../models/Pedido');
 const Producto = require('../models/Producto');
+
+// Devuelve al inventario los descuentos ya aplicados. Se usa como
+// compensación manual: si un producto posterior no alcanza o si falla
+// el guardado del pedido, el stock no debe quedar rebajado.
+const revertirDescuentos = async (descuentos) => {
+    // Se extraen de la lista para que una segunda llamada no reponga
+    // dos veces el mismo stock.
+    const pendientes = descuentos.splice(0);
+
+    for (const { id, cantidad } of pendientes) {
+        try {
+            await Producto.updateOne(
+                { _id: id },
+                { $inc: { stock: cantidad } }
+            );
+        } catch (error) {
+            // No se relanza: el error original es el que se responde.
+            console.error(`No se pudo revertir el stock de ${id}:`, error.message);
+        }
+    }
+};
 
 // ------------------------------------------------------------
 // POST /pedidos
 // Body esperado: { items: [{ producto: "<id>", cantidad: 2 }] }
 // ------------------------------------------------------------
 const crearPedido = async (req, res) => {
+    const descuentos = [];
+
     try {
         const { items } = req.body;
         const usuarioId = req.usuario.id;
@@ -19,37 +43,64 @@ const crearPedido = async (req, res) => {
             });
         }
 
-        let total = 0;
-        const itemsPedido = [];
-        const productosAActualizar = [];
+        // 2. Validar la forma de cada item y fusionar los repetidos
+        //    sumando sus cantidades ANTES de tocar el stock.
+        const cantidadesPorProducto = new Map();
 
-        // 2. Validar cada item contra MongoDB (NO contra el navegador).
         for (const item of items) {
-            const cantidad = Number(item.cantidad);
+            const cantidad = Number(item && item.cantidad);
 
-            if (!item.producto || !Number.isInteger(cantidad) || cantidad < 1) {
+            if (!item || !item.producto || !Number.isInteger(cantidad) || cantidad < 1) {
                 return res.status(400).json({
                     mensaje: 'Cada producto debe tener un id y una cantidad entera mayor que 0'
                 });
             }
 
-            // findById lanza CastError si el id no tiene formato válido.
-            const producto = await Producto.findById(item.producto);
+            if (!mongoose.Types.ObjectId.isValid(item.producto)) {
+                return res.status(400).json({
+                    mensaje: 'Id de producto inválido'
+                });
+            }
+
+            const id = String(item.producto);
+            cantidadesPorProducto.set(id, (cantidadesPorProducto.get(id) || 0) + cantidad);
+        }
+
+        let total = 0;
+        const itemsPedido = [];
+
+        // 3. Descontar stock de forma atómica por producto. El filtro
+        //    incluye stock >= cantidad, así dos compras simultáneas no
+        //    pueden llevarse la misma unidad.
+        for (const [id, cantidad] of cantidadesPorProducto) {
+            const producto = await Producto.findOneAndUpdate(
+                { _id: id, stock: { $gte: cantidad } },
+                { $inc: { stock: -cantidad } },
+                { new: true }
+            );
 
             if (!producto) {
-                return res.status(404).json({
-                    mensaje: 'Producto no encontrado'
-                });
-            }
+                // Deshacer lo ya descontado antes de responder.
+                await revertirDescuentos(descuentos);
 
-            // 3. Stock insuficiente -> 400 con mensaje claro.
-            if (producto.stock < cantidad) {
+                // Distinguir producto inexistente (404) de stock insuficiente (400).
+                const existente = await Producto.findById(id);
+
+                if (!existente) {
+                    return res.status(404).json({
+                        mensaje: 'Producto no encontrado'
+                    });
+                }
+
                 return res.status(400).json({
-                    mensaje: `Stock insuficiente para "${producto.nombre}". Disponible: ${producto.stock}`
+                    mensaje: `Stock insuficiente para "${existente.nombre}". Disponible: ${existente.stock}`
                 });
             }
 
-            // 4. El precio sale de la base de datos, nunca del body.
+            descuentos.push({ id, cantidad });
+
+            // 4. Nombre, precio y total salen del documento de MongoDB,
+            //    nunca de los datos enviados por el navegador.
             total += producto.precio * cantidad;
 
             // Snapshot: si el precio cambia luego, el historial no cambia.
@@ -59,23 +110,23 @@ const crearPedido = async (req, res) => {
                 precio: producto.precio,
                 cantidad
             });
-
-            productosAActualizar.push({ producto, cantidad });
         }
 
-        // 5. Descontar stock solo cuando TODOS los items son válidos,
-        //    para no dejar descuentos a medias si uno falla.
-        for (const { producto, cantidad } of productosAActualizar) {
-            producto.stock -= cantidad;
-            await producto.save();
+        // 5. Guardar el pedido. Si falla, se revierte todo el stock.
+        let pedido;
+        try {
+            pedido = await Pedido.create({
+                usuario: usuarioId,
+                items: itemsPedido,
+                total
+            });
+        } catch (error) {
+            await revertirDescuentos(descuentos);
+            console.error('Error en crearPedido:', error.message);
+            return res.status(500).json({
+                mensaje: 'Error interno del servidor'
+            });
         }
-
-        // 6. Guardar el pedido.
-        const pedido = await Pedido.create({
-            usuario: usuarioId,
-            items: itemsPedido,
-            total
-        });
 
         return res.status(201).json({
             mensaje: 'Pedido realizado correctamente',
@@ -83,6 +134,9 @@ const crearPedido = async (req, res) => {
         });
 
     } catch (error) {
+        // Cualquier fallo inesperado también repone el stock descontado.
+        await revertirDescuentos(descuentos);
+
         // Id de producto con formato inválido
         if (error.name === 'CastError') {
             return res.status(400).json({
