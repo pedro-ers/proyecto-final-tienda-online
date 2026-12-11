@@ -1,4 +1,3 @@
-
 // ============================================
 // IMPORTACIÓN DE DEPENDENCIAS
 // ============================================
@@ -9,6 +8,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const path = require('path');
+const { conectarDB } = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const pedidoRoutes = require('./routes/pedidoRoutes');
 const sesionAdminRoutes = require('./routes/sesionAdminRoutes');
@@ -22,6 +22,9 @@ const app = express();
 
 const PORT = process.env.PORT || 3000;
 
+// Oculta la cabecera que revela que el servidor usa Express.
+app.disable('x-powered-by');
+
 // ============================================
 // MIDDLEWARES GLOBALES
 // ============================================
@@ -29,7 +32,7 @@ const PORT = process.env.PORT || 3000;
 // Permite recibir solicitudes con contenido JSON.
 app.use(express.json());
 
-// Permite solicitudes desde otros orígenes (frontend).
+// Permite solicitudes desde otros orígenes (frontend React + Vite).
 app.use(cors());
 
 // Permite acceder a las fotografías almacenadas en uploads.
@@ -71,18 +74,53 @@ app.use('/productos', productoRoutes);
 // Importar los archivos correspondientes cuando estén creados.
 
 // ============================================
+// MANEJO DE RUTAS Y ERRORES
+// ============================================
+
+// Cualquier ruta desconocida responde en JSON, igual que la API.
+app.use((req, res) => {
+    res.status(404).json({
+        mensaje: 'Ruta no encontrada'
+    });
+});
+
+// Manejador central de errores. Evita devolver HTML o detalles
+// internos cuando falla el parseo del JSON o algo inesperado.
+app.use((error, req, res, next) => {
+    if (res.headersSent) {
+        return next(error);
+    }
+
+    if (error.type === 'entity.parse.failed') {
+        return res.status(400).json({
+            mensaje: 'JSON inválido en el cuerpo de la solicitud'
+        });
+    }
+
+    console.error('Error no controlado:', error);
+    return res.status(500).json({
+        mensaje: 'Error interno del servidor'
+    });
+});
+
+// ============================================
 // CONEXIÓN A MONGODB E INICIO DEL SERVIDOR
 // ============================================
 
 const iniciarServidor = async () => {
     try {
-        // Verificar que exista la URI de conexión.
-        if (!process.env.MONGODB_URI) {
-            throw new Error('La variable MONGODB_URI no está definida en el archivo .env');
+        // Validar variables críticas antes de conectar con MongoDB.
+        const obligatorias = ['MONGODB_URI', 'JWT_SECRET'];
+        const faltantes = obligatorias.filter((clave) => !process.env[clave]);
+
+        if (faltantes.length > 0) {
+            throw new Error(
+                `Faltan variables obligatorias en el archivo .env: ${faltantes.join(', ')}`
+            );
         }
 
-        // Establecer conexión con MongoDB.
-        await mongoose.connect(process.env.MONGODB_URI);
+        // Único punto de conexión, compartido con el seed.
+        await conectarDB();
 
         console.log('MongoDB conectado correctamente');
 

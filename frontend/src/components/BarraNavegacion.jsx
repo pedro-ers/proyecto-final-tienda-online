@@ -10,23 +10,28 @@ export default function BarraNavegacion() {
 
   const cerrarSesion = () => {
     logout()
-    navigate('/', { replace: true })
+    // Al cerrar sesión siempre se vuelve a la pantalla de acceso.
+    navigate('/login', { replace: true })
   }
+
+  // El logotipo lleva a la página principal de cada rol, ya que la
+  // antigua página de inicio se eliminó.
+  const inicio = !usuario ? '/login' : esAdmin ? '/admin' : '/perfil'
 
   return (
     <header className="navbar">
-      <Link className="marca" to="/">
+      <Link
+        className="marca"
+        to={inicio}
+        aria-label="NEXO, ir a mi página principal"
+      >
         <span className="marca-icono" aria-hidden="true">
           ▲
         </span>
         <span>NEXO</span>
       </Link>
 
-      <nav className="navbar-enlaces">
-        <NavLink to="/" end>
-          Inicio
-        </NavLink>
-
+      <nav className="navbar-enlaces" aria-label="Navegación de la tienda">
         {esAdmin && <NavLink to="/admin">Panel admin</NavLink>}
 
         {usuario ? (

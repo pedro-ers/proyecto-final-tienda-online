@@ -16,14 +16,10 @@
 
 require('dotenv').config();
 
-const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
 const Usuario = require('./models/Usuario');
+const { conectarDB, cerrarDB } = require('./config/db');
+const { hashearPassword } = require('./utils/password');
 const Producto = require('./models/Producto');
-
-// Mismas rondas que usa authController.js para no introducir
-// hashes con coste distinto.
-const SALT_ROUNDS = 10;
 
 // Datos de prueba acordados. Las contraseñas solo viven aquí
 // en texto plano; en la base de datos se guarda su hash.
@@ -42,16 +38,21 @@ const USUARIOS = [
     }
 ];
 
+// Misma normalización que aplica el modelo y el registro.
+const normalizarEmail = (email) => email.trim().toLowerCase();
+
 // Crea el usuario o, si el email ya existe, actualiza nombre,
 // contraseña y rol. Devuelve la acción realizada para el log.
 const guardarUsuario = async (datos) => {
     // Hashear SIEMPRE antes de guardar. Nunca texto plano.
-    const passwordHash = await bcrypt.hash(datos.password, SALT_ROUNDS);
+    const passwordHash = await hashearPassword(datos.password);
+    const email = normalizarEmail(datos.email);
+    const nombre = datos.nombre.trim();
 
-    const existente = await Usuario.findOne({ email: datos.email });
+    const existente = await Usuario.findOne({ email });
 
     if (existente) {
-        existente.nombre = datos.nombre;
+        existente.nombre = nombre;
         existente.password = passwordHash;
         existente.rol = datos.rol;
         await existente.save();
@@ -59,8 +60,8 @@ const guardarUsuario = async (datos) => {
     }
 
     await Usuario.create({
-        nombre: datos.nombre,
-        email: datos.email,
+        nombre,
+        email,
         password: passwordHash,
         rol: datos.rol
     });
@@ -136,8 +137,8 @@ const ejecutarSeed = async () => {
     }
 
     try {
-        // Reutiliza la misma URI y el mismo modelo que la API.
-        await mongoose.connect(process.env.MONGODB_URI);
+        // Reutiliza la misma conexión y el mismo modelo que la API.
+        await conectarDB();
         console.log('MongoDB conectado para el seed');
 
         for (const usuario of USUARIOS) {
@@ -160,7 +161,7 @@ const ejecutarSeed = async () => {
 
     } finally {
         // Cerrar siempre, tanto si funcionó como si falló.
-        await mongoose.connection.close();
+        await cerrarDB();
         console.log('Conexión a MongoDB cerrada');
     }
 };
