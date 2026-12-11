@@ -11,8 +11,10 @@ const path = require('path');
 const { conectarDB } = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const pedidoRoutes = require('./routes/pedidoRoutes');
+const crearPedidoAdminRouter = require('./routes/pedidoAdminRoutes');
 const sesionAdminRoutes = require('./routes/sesionAdminRoutes');
 const productoRoutes = require('./routes/productoRoutes');
+const Pedido = require('./models/Pedido');
 
 // ============================================
 // CONFIGURACIÓN INICIAL
@@ -61,17 +63,16 @@ app.get('/api/health', (req, res) => {
 app.use('/auth', authRoutes);
 app.use('/admin', sesionAdminRoutes);
 
-// Rutas de pedidos del cliente (mismo estilo que /auth: sin prefijo /api).
+// Pedidos del administrador (GET /pedidos y PUT /pedidos/:id/estado).
+// Se monta antes que el router del cliente, pero sus rutas no se
+// solapan: el cliente usa POST / y GET /mis-pedidos.
+app.use('/pedidos', crearPedidoAdminRouter(Pedido));
+
+// Pedidos del cliente (POST /pedidos y GET /pedidos/mis-pedidos).
 app.use('/pedidos', pedidoRoutes);
 
 // Rutas de productos.
 app.use('/productos', productoRoutes);
-
-// Rutas pendientes de implementar (sin prefijo /api, según el enunciado):
-//
-// app.use('/pedidos', pedidoRoutes);
-//
-// Importar los archivos correspondientes cuando estén creados.
 
 // ============================================
 // MANEJO DE RUTAS Y ERRORES
