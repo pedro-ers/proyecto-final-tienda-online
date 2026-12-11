@@ -5,8 +5,8 @@
 //   - admin@tienda.com    / admin123    / rol admin
 //   - cliente@tienda.com  / cliente123  / rol cliente
 //
-// No borra ninguna colección, ni ningún usuario, ni ningún
-// documento de productos. Si un email ya existe, actualiza sus
+// No borra ningún usuario (los productos sí se reemplazan, ver
+// bloque de productos). Si un email ya existe, actualiza sus
 // datos para garantizar que las credenciales documentadas
 // funcionen siempre.
 //
@@ -19,6 +19,7 @@ require('dotenv').config();
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const Usuario = require('./models/Usuario');
+const Producto = require('./models/Producto');
 
 // Mismas rondas que usa authController.js para no introducir
 // hashes con coste distinto.
@@ -66,6 +67,67 @@ const guardarUsuario = async (datos) => {
     return 'creado';
 };
 
+// ============================================================
+// PRODUCTOS DE PRUEBA
+// ============================================================
+
+const PRODUCTOS = [
+    {
+        nombre: 'Mouse Gamer',
+        descripcion: 'Mouse óptico para gaming con diseño ergonómico y botones programables.',
+        precio: 2495,
+        categoria: 'perifericos',
+        stock: 20,
+        imagen: 'uploads/mouse-gamer.jpg'
+    },
+    {
+        nombre: 'Teclado Mecánico',
+        descripcion: 'Teclado mecánico con iluminación RGB y teclas diseñadas para videojuegos.',
+        precio: 3850,
+        categoria: 'perifericos',
+        stock: 15,
+        imagen: 'uploads/teclado-mecanico.jpg'
+    },
+    {
+        nombre: 'Audífonos Gaming',
+        descripcion: 'Audífonos con sonido envolvente, micrófono integrado y almohadillas acolchadas.',
+        precio: 2200,
+        categoria: 'perifericos',
+        stock: 18,
+        imagen: 'uploads/audifonos-gaming.jpg'
+    },
+    {
+        nombre: 'Tarjeta Gráfica',
+        descripcion: 'Tarjeta gráfica dedicada para videojuegos y aplicaciones de alto rendimiento.',
+        precio: 18500,
+        categoria: 'componentes',
+        stock: 5,
+        imagen: 'uploads/tarjeta-grafica.jpg'
+    },
+    {
+        nombre: 'SSD 1 TB',
+        descripcion: 'Unidad de almacenamiento de estado sólido NVMe de 1 TB.',
+        precio: 4500,
+        categoria: 'componentes',
+        stock: 12,
+        imagen: 'uploads/ssd-1tb.jpg'
+    },
+    {
+        nombre: 'Memoria RAM 16 GB',
+        descripcion: 'Módulo de memoria RAM DDR4 de 16 GB para computadoras de escritorio.',
+        precio: 3200,
+        categoria: 'componentes',
+        stock: 10,
+        imagen: 'uploads/memoria-ram.jpg'
+    }
+];
+
+const sembrarProductos = async () => {
+    await Producto.deleteMany({});
+    const creados = await Producto.insertMany(PRODUCTOS);
+    console.log(`- ${creados.length} productos creados`);
+};
+
 const ejecutarSeed = async () => {
     if (!process.env.MONGODB_URI) {
         console.error('Error: la variable MONGODB_URI no está definida en el archivo .env');
@@ -83,7 +145,9 @@ const ejecutarSeed = async () => {
             console.log(`- ${usuario.email} (${usuario.rol}): ${accion}`);
         }
 
-        console.log('Seed de usuarios completado. No se borró ningún dato.');
+        await sembrarProductos();
+
+        console.log('Seed completado. No se borró ningún usuario.');
         console.log('Credenciales: admin@tienda.com / admin123 y cliente@tienda.com / cliente123');
 
     } catch (error) {

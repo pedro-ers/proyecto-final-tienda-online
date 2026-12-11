@@ -2,67 +2,11 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mis pedidos</title>
-    <link rel="stylesheet" href="../css/cliente.css">
 </head>
 <body class="cliente">
-    <main class="cliente-contenedor">
-        <header class="cliente-titulo">
-            <h1>Mis pedidos</h1>
-            <p>Consulta cada compra y revisa su estado de entrega.</p>
-        </header>
-
-        <div id="avisos"></div>
-
-        <section class="tarjeta resumen" aria-label="Resumen de pedidos">
-            <div class="resumen-dato"><span>Todos mis pedidos</span><strong id="res-todos">0</strong></div>
-            <div class="resumen-dato"><span>Pendientes</span><strong id="res-pendiente">0</strong></div>
-            <div class="resumen-dato"><span>Enviados</span><strong id="res-enviado">0</strong></div>
-            <div class="resumen-dato"><span>Entregados</span><strong id="res-entregado">0</strong></div>
-        </section>
-
-        <section class="tarjeta" aria-labelledby="listado-titulo">
-            <div class="tarjeta-cabecera">
-                <span id="listado-titulo">Listado de pedidos</span>
-                <span class="contador" id="pedidos-contador">0</span>
-                <div class="herramientas">
-                    <input type="search" id="buscar" placeholder="Buscar por pedido o producto…"
-                           aria-label="Buscar por pedido o producto">
-                    <select id="filtro-estado" aria-label="Filtrar por estado">
-                        <option value="">Todos los estados</option>
-                        <option value="pendiente">Pendiente</option>
-                        <option value="enviado">Enviado</option>
-                        <option value="entregado">Entregado</option>
-                    </select>
-                </div>
-            </div>
-
-            <div id="pedidos-vacio" class="vacio">
-                No hay pedidos para mostrar. <a href="../index.html">Ir al catálogo</a>
-            </div>
-
-            <div class="tabla-contenedor" id="pedidos-tabla" hidden>
-                <table class="tabla">
-                    <thead>
-                        <tr>
-                            <th scope="col">Pedido</th>
-                            <th scope="col">Fecha</th>
-                            <th scope="col">Productos</th>
-                            <th scope="col">Total</th>
-                            <th scope="col">Estado</th>
-                            <th scope="col">Acción</th>
-                        </tr>
-                    </thead>
-                    <tbody id="pedidos-cuerpo"></tbody>
-                </table>
-            </div>
-
-            <div class="pie-tabla" id="pedidos-pie">0 pedidos</div>
-        </section>
-    </main>
-
-    <script src="../js/carrito.js"></script>
-    <script src="../js/pedidos.js"></script>
+    <div id="cliente"></div>
+    <script type="module" src="../cliente/pedidos.jsx"></script>
 </body>
 </html>

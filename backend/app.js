@@ -8,9 +8,11 @@ require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
+const path = require('path');
 const authRoutes = require('./routes/authRoutes');
 const pedidoRoutes = require('./routes/pedidoRoutes');
 const sesionAdminRoutes = require('./routes/sesionAdminRoutes');
+const productoRoutes = require('./routes/productoRoutes');
 
 
 // ============================================
@@ -30,6 +32,9 @@ app.use(express.json());
 
 // Permite solicitudes desde otros orígenes (frontend).
 app.use(cors());
+
+// Permite acceder a las fotografías almacenadas en uploads.
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // ============================================
 // RUTA DE VERIFICACIÓN
@@ -57,11 +62,12 @@ app.use('/admin', sesionAdminRoutes);
 // Rutas de pedidos del cliente (mismo estilo que /auth: sin prefijo /api).
 app.use('/pedidos', pedidoRoutes);
 
-// Rutas pendientes de implementar:
+// Rutas de productos.
+app.use('/productos', productoRoutes);
+
+// Rutas pendientes de implementar (sin prefijo /api, según el enunciado):
 //
-// app.use('/api/productos', productoRoutes);
-// app.use('/api/pedidos', pedidoRoutes);
-// app.use('/api/admin',  pedidoAdminRoutes);
+// app.use('/pedidos', pedidoRoutes);
 //
 // Importar los archivos correspondientes cuando estén creados.
 
