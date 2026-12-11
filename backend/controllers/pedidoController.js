@@ -8,7 +8,11 @@ const Producto = require('../models/Producto');
 // compensación manual: si un producto posterior no alcanza o si falla
 // el guardado del pedido, el stock no debe quedar rebajado.
 const revertirDescuentos = async (descuentos) => {
-    for (const { id, cantidad } of descuentos) {
+    // Se extraen de la lista para que una segunda llamada no reponga
+    // dos veces el mismo stock.
+    const pendientes = descuentos.splice(0);
+
+    for (const { id, cantidad } of pendientes) {
         try {
             await Producto.updateOne(
                 { _id: id },
