@@ -10,6 +10,7 @@ const cors = require('cors');
 const path = require('path');
 const { conectarDB } = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
+const pedidoRoutes = require('./routes/pedidoRoutes');
 const sesionAdminRoutes = require('./routes/sesionAdminRoutes');
 const productoRoutes = require('./routes/productoRoutes');
 
@@ -59,6 +60,9 @@ app.get('/api/health', (req, res) => {
 // Rutas de autenticación.
 app.use('/auth', authRoutes);
 app.use('/admin', sesionAdminRoutes);
+
+// Rutas de pedidos del cliente (mismo estilo que /auth: sin prefijo /api).
+app.use('/pedidos', pedidoRoutes);
 
 // Rutas de productos.
 app.use('/productos', productoRoutes);

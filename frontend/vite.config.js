@@ -6,9 +6,10 @@ import { defineConfig } from 'vite'
 // Vite sirve la app React en el puerto 5173 y redirige /auth y /api
 // al backend Express del puerto 3000. Así se evita CORS.
 //
-// El proyecto tiene dos entradas:
+// El proyecto tiene cuatro entradas:
 //   - index.html         -> tienda (React Router)
 //   - pages/admin.html   -> panel de administración (admin/main.jsx)
+//   - pages/carrito.html y pages/mis-pedidos.html -> cliente (cliente/)
 export default defineConfig({
   plugins: [react()],
   server: {
@@ -29,6 +30,8 @@ export default defineConfig({
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         admin: fileURLToPath(new URL('./pages/admin.html', import.meta.url)),
+        carrito: fileURLToPath(new URL('./pages/carrito.html', import.meta.url)),
+        misPedidos: fileURLToPath(new URL('./pages/mis-pedidos.html', import.meta.url)),
       },
     },
   },
