@@ -1,5 +1,6 @@
-import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
-import { useAuth } from './context/useAuth'
+import { lazy, Suspense } from 'react'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import BarraNavegacion from './components/BarraNavegacion'
 import RutaProtegida from './components/RutaProtegida'
 import Home from './pages/Home'
 import Login from './pages/Login'
@@ -7,99 +8,95 @@ import Registro from './pages/Registro'
 import Perfil from './pages/Perfil'
 import './App.css'
 
-// Barra de navegación compartida por todas las páginas.
-function Navbar() {
-  const { usuario, logout } = useAuth()
-  const navigate = useNavigate()
-
-  const cerrarSesion = () => {
-    logout()
-    navigate('/', { replace: true })
-  }
-
-  return (
-    <header className="navbar">
-      <Link className="marca" to="/">
-        <span className="marca-icono" aria-hidden="true">
-          ▲
-        </span>
-        <span>Tienda Online</span>
-      </Link>
-
-      <nav className="navbar-enlaces">
-        <NavLink to="/" end>
-          Inicio
-        </NavLink>
-
-        {usuario ? (
-          <>
-            <NavLink to="/perfil">Mi perfil</NavLink>
-            <span className="navbar-usuario">{usuario.nombre}</span>
-            <button className="btn btn-secundario btn-sm" onClick={cerrarSesion}>
-              Salir
-            </button>
-          </>
-        ) : (
-          <>
-            <NavLink to="/login">Iniciar sesión</NavLink>
-            <NavLink className="btn btn-primario btn-sm" to="/registro">
-              Crear cuenta
-            </NavLink>
-          </>
-        )}
-      </nav>
-    </header>
-  )
-}
+// El panel admin se carga aparte para que la tienda no arrastre su CSS ni su código.
+const AdminPanel = lazy(() => import('../admin/main.jsx'))
 
 // Pie de página simple.
 function Footer() {
   return (
     <footer className="footer">
-      <p>Proyecto Final · Programación Web Full Stack</p>
+      <p>NEXO · Proyecto Final de Programación Web Full Stack</p>
       <p>React + Vite · Express · MongoDB</p>
     </footer>
   )
 }
 
 export default function App() {
+  const { pathname } = useLocation()
+  const enAdmin = pathname === '/admin' || pathname.startsWith('/admin/')
+
+  const rutas = (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/registro" element={<Registro />} />
+      <Route
+        path="/perfil"
+        element={
+          <RutaProtegida>
+            <Perfil />
+          </RutaProtegida>
+        }
+      />
+
+      {/* Panel de administración: sesión + rol admin */}
+      <Route
+        path="/admin"
+        element={
+          <RutaProtegida rol="admin">
+            <Navigate to="/admin/productos" replace />
+          </RutaProtegida>
+        }
+      />
+      <Route
+        path="/admin/productos"
+        element={
+          <RutaProtegida rol="admin">
+            <Suspense fallback={<p className="cargando">Cargando panel…</p>}>
+              <AdminPanel seccion="productos" />
+            </Suspense>
+          </RutaProtegida>
+        }
+      />
+      <Route
+        path="/admin/pedidos"
+        element={
+          <RutaProtegida rol="admin">
+            <Suspense fallback={<p className="cargando">Cargando panel…</p>}>
+              <AdminPanel seccion="pedidos" />
+            </Suspense>
+          </RutaProtegida>
+        }
+      />
+
+      <Route
+        path="*"
+        element={
+          <section className="panel">
+            <h1>Página no encontrada</h1>
+            <p className="panel-texto">
+              La ruta solicitada no existe en esta aplicación.
+            </p>
+            <Link className="btn btn-primario" to="/">
+              Volver al inicio
+            </Link>
+          </section>
+        }
+      />
+    </Routes>
+  )
+
   return (
     <div className="app">
-      <Navbar />
+      {!enAdmin && <BarraNavegacion />}
 
-      <main className="contenido">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/registro" element={<Registro />} />
-          <Route
-            path="/perfil"
-            element={
-              <RutaProtegida>
-                <Perfil />
-              </RutaProtegida>
-            }
-          />
-          {/* Ruta de ejemplo para el futuro panel de administración.
-              La seguridad real la aplica el backend con rolMiddleware. */}
-          <Route
-            path="*"
-            element={
-              <section className="panel">
-                <h1>Página no encontrada</h1>
-                <p className="panel-texto">
-                  La ruta solicitada no existe en esta aplicación.
-                </p>
-                <Link className="btn btn-primario" to="/">
-                  Volver al inicio
-                </Link>
-              </section>
-            }
-          />
-        </Routes>
-      </main>
+      {enAdmin ? (
+        <div className="admin-host">{rutas}</div>
+      ) : (
+        <main className="contenido">{rutas}</main>
+      )}
 
-      <Footer />
+      {!enAdmin && <Footer />}
     </div>
   )
 }

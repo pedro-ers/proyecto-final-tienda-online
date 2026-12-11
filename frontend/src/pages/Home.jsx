@@ -15,8 +15,8 @@ export default function Home() {
       </h1>
 
       <p className="hero-texto">
-        Frontend en React conectado al backend Express. El catálogo, el carrito y
-        los pedidos se irán integrando en las siguientes etapas.
+        Productos de electrónica y gaming seleccionados para armar el setup que
+        buscas.
       </p>
 
       <div className="acciones">
@@ -39,21 +39,6 @@ export default function Home() {
             </Link>
           </>
         )}
-      </div>
-
-      <div className="tarjetas">
-        <article className="tarjeta">
-          <h2>Autenticación</h2>
-          <p>Registro, login y JWT integrados con Express.</p>
-        </article>
-        <article className="tarjeta">
-          <h2>Catálogo</h2>
-          <p>Pendiente de integrar por el Integrante 2.</p>
-        </article>
-        <article className="tarjeta">
-          <h2>Pedidos</h2>
-          <p>Pendiente de integrar por los Integrantes 3 y 4.</p>
-        </article>
       </div>
     </section>
   )

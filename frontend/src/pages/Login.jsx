@@ -22,7 +22,8 @@ export default function Login() {
 
     try {
       await login(form.email.trim(), form.password)
-      navigate('/perfil', { replace: true })
+      // Si venías de una ruta protegida (por ejemplo /admin), vuelve allí.
+      navigate(location.state?.desde || '/perfil', { replace: true })
     } catch (err) {
       setError(err.message)
     } finally {

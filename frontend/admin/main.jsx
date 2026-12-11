@@ -1,20 +1,38 @@
-import { useEffect, useState } from 'react';
-import { createRoot } from 'react-dom/client';
-import { AccesoAdmin } from './acceso.jsx';
-import { DetallePedido, FormularioProducto, RevisarEliminacion } from './dialogos.jsx';
-import { Icono } from './elementos.jsx';
-import { disponibilidad, disponibilidades, estadosPedido, numero } from './formato.js';
-import { cargarRegistros, demostracion } from './servicio.js';
-import { TablaPedidos, TablaProductos } from './tablas.jsx';
-import '../css/admin.css';
+import { useEffect, useState } from 'react'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useAuth } from '../src/context/useAuth'
+import { DetallePedido, FormularioProducto, RevisarEliminacion } from './dialogos.jsx'
+import { Icono } from './elementos.jsx'
+import { disponibilidad, disponibilidades, estadosPedido, numero } from './formato.js'
+import { cargarRegistros, demostracion } from './servicio.js'
+import { TablaPedidos, TablaProductos } from './tablas.jsx'
+import adminCss from '../css/admin.css?url'
 
 const titulos = {
     productos: { menu: 'Productos', titulo: 'Inventario', descripcion: 'Administra el catálogo, los precios y las existencias.' },
     pedidos: { menu: 'Pedidos', titulo: 'Pedidos', descripcion: 'Consulta cada compra y revisa su estado de entrega.' }
 };
 
-const seccionActual = () => location.hash === '#pedidos' ? 'pedidos' : 'productos';
 const normalizar = (valor) => valor.toLocaleLowerCase('es').normalize('NFD').replace(/\p{Diacritic}/gu, '');
+
+// El CSS del panel está pensado como documento independiente y define
+// variables y reglas globales. Para no romper los estilos de la tienda,
+// se carga solo mientras el panel está montado y se retira al salir.
+function useEstilosAdmin() {
+    useEffect(() => {
+        const tituloAnterior = document.title;
+        const enlace = document.createElement('link');
+        enlace.rel = 'stylesheet';
+        enlace.href = adminCss;
+        enlace.dataset.estilosAdmin = 'true';
+        document.head.append(enlace);
+        document.title = 'NEXO | Administración';
+        return () => {
+            enlace.remove();
+            document.title = tituloAnterior;
+        };
+    }, []);
+}
 
 function EstadoVista({ fase, seccion, reintentar, limpiar, error }) {
     if (fase === 'carga') {
@@ -169,24 +187,11 @@ function Registros({ seccion, abrir, token, revision, alDisponibilidad }) {
     );
 }
 
-function Panel({ token, salir }) {
-    const [seccion, fijarSeccion] = useState(seccionActual);
+function Panel({ seccion, token, salir }) {
     const [dialogo, fijarDialogo] = useState(null);
     const [disponible, fijarDisponible] = useState(null);
     const [revision, fijarRevision] = useState(0);
     const [aviso, fijarAviso] = useState('');
-
-    useEffect(() => {
-        const actualizar = () => {
-            if (location.hash === '#contenido') return;
-            fijarSeccion(seccionActual());
-            fijarDialogo(null);
-            fijarAviso('');
-            window.scrollTo(0, 0);
-        };
-        window.addEventListener('hashchange', actualizar);
-        return () => window.removeEventListener('hashchange', actualizar);
-    }, []);
 
     const { titulo, descripcion } = titulos[seccion];
     const cerrar = () => fijarDialogo(null);
@@ -201,11 +206,13 @@ function Panel({ token, salir }) {
             <a className="saltar" href="#contenido">Saltar al contenido</a>
             <header className="barra">
                 <div className="ancho barra-contenido">
-                    <a href="#productos" className="marca" aria-label="Nexo, inventario"><span aria-hidden="true" className="marca-signo">N</span><span>NEXO</span></a>
+                    <Link to="/" className="marca" aria-label="NEXO, volver a la tienda" title="Volver a la tienda">
+                        <span aria-hidden="true" className="marca-signo">N</span><span>NEXO</span>
+                    </Link>
                     <nav aria-label="Secciones administrativas" className="navegacion">
-                        {Object.entries(titulos).map(([id, datos]) => <a key={id} href={`#${id}`} aria-current={seccion === id ? 'page' : undefined}>
+                        {Object.entries(titulos).map(([id, datos]) => <NavLink key={id} to={`/admin/${id}`}>
                             <Icono tipo={id === 'productos' ? 'caja' : 'lista'} />{datos.menu}
-                        </a>)}
+                        </NavLink>)}
                     </nav>
                     {demostracion ? <span className="entorno entorno--demo">Demostración local</span>
                         : <button type="button" className="entorno" onClick={salir}>Cerrar sesión</button>}
@@ -234,6 +241,18 @@ function Panel({ token, salir }) {
     );
 }
 
-createRoot(document.getElementById('admin')).render(demostracion ? <Panel /> : <AccesoAdmin>
-    {(sesion) => <Panel {...sesion} />}
-</AccesoAdmin>);
+// Componente que la SPA monta en /admin/productos y /admin/pedidos.
+// La sesión la gestiona AuthContext; el backend sigue validando el rol.
+export default function AdminPanel({ seccion = 'productos' }) {
+    useEstilosAdmin();
+    const { token, logout } = useAuth();
+    const navigate = useNavigate();
+
+    const salir = () => {
+        logout();
+        navigate('/login', { replace: true });
+    };
+
+    // key={seccion} reinicia diálogos, avisos y scroll al cambiar de sección.
+    return <Panel key={seccion} seccion={seccion} token={token} salir={salir} />;
+}

@@ -16,6 +16,17 @@
   padding: 3rem 1.5rem 4rem;
 }
 
+/* El panel admin gestiona su propio ancho y estilos. */
+.admin-host {
+  flex: 1;
+  width: 100%;
+}
+
+.cargando {
+  padding: 3rem 1.5rem;
+  color: var(--texto-suave);
+}
+
 /* ============================================
    NAVBAR
    ============================================ */
@@ -181,27 +192,6 @@
   gap: 0.75rem;
   flex-wrap: wrap;
   margin-top: 1.5rem;
-}
-
-.tarjetas {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1rem;
-  margin-top: 3rem;
-}
-
-.tarjeta {
-  padding: 1.4rem;
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
-  background: linear-gradient(180deg, var(--superficie), var(--bg-suave));
-  box-shadow: var(--sombra);
-}
-
-.tarjeta p {
-  margin: 0;
-  color: var(--texto-suave);
-  font-size: 0.93rem;
 }
 
 /* ============================================
