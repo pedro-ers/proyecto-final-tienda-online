@@ -25,22 +25,20 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const Usuario = require('../models/Usuario');
+const { hashearPassword } = require('../utils/password');
 
 // ------------------------------------------------------------
 // Configuración
 // ------------------------------------------------------------
-
-// Rondas de bcrypt. 10 es el estándar: buen equilibrio entre
-// seguridad y velocidad para un proyecto académico.
-const SALT_ROUNDS = 10;
 
 // Debe coincidir con la regla de negocio del proyecto. El modelo
 // no impone un mínimo al password porque guarda el hash, así que
 // la longitud real se valida aquí, antes de hashear.
 const MIN_PASSWORD_LENGTH = 6;
 
-// Expiración acordada del token.
-const JWT_EXPIRES_IN = '7d';
+// Expiración por defecto del token. Se puede cambiar sin tocar el
+// código con JWT_EXPIRES_IN en el .env (ej.: 7d, 12h, 30m).
+const JWT_EXPIRES_IN_POR_DEFECTO = '7d';
 
 // Rol único permitido en el registro público.
 const ROL_CLIENTE = 'cliente';
@@ -139,7 +137,7 @@ const registro = async (req, res) => {
         }
 
         // 7. Hashear la contraseña. Nunca se guarda texto plano.
-        const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+        const passwordHash = await hashearPassword(password);
 
         // 8. Crear el usuario con rol fijo. El rol que venga en el
         //    body se ignora por completo: nadie se autoasigna admin.
@@ -237,10 +235,11 @@ const login = async (req, res) => {
 
         // 7. Firmar el JWT con el payload mínimo acordado.
         //    id y rol son lo único que los middlewares necesitan.
+        //    La vigencia es configurable desde el .env.
         const token = jwt.sign(
             { id: usuario._id.toString(), rol: usuario.rol },
             process.env.JWT_SECRET,
-            { expiresIn: JWT_EXPIRES_IN }
+            { expiresIn: process.env.JWT_EXPIRES_IN || JWT_EXPIRES_IN_POR_DEFECTO }
         );
 
         // 8. Responder con el contrato exacto: { token, usuario }.

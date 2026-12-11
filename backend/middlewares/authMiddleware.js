@@ -18,6 +18,10 @@
 
 const jwt = require('jsonwebtoken');
 
+// Roles admitidos por el modelo Usuario. Un token firmado con otro
+// rol no cumple el contrato y se rechaza.
+const ROLES_VALIDOS = ['cliente', 'admin'];
+
 const responderNoAutorizado = (res, mensaje) => {
     return res.status(401).json({ mensaje });
 };
@@ -54,12 +58,14 @@ const authMiddleware = (req, res, next) => {
     try {
         const payload = jwt.verify(token, process.env.JWT_SECRET);
 
-        // 5. Validar el contrato: el token debe traer id y rol.
+        // 5. Validar el contrato: el token debe traer id y rol,
+        //    y el rol debe ser uno de los admitidos.
         if (
             !payload ||
             typeof payload !== 'object' ||
+            typeof payload.id !== 'string' ||
             !payload.id ||
-            !payload.rol
+            !ROLES_VALIDOS.includes(payload.rol)
         ) {
             return responderNoAutorizado(res, 'Token inválido');
         }
