@@ -1,0 +1,144 @@
+/* ============================================
+   ESTILOS GLOBALES DE LA TIENDA
+   ============================================ */
+
+:root {
+  --bg: #0d0f14;
+  --bg-suave: #151922;
+  --superficie: #1b202b;
+  --superficie-2: #222936;
+  --borde: #2c3444;
+  --texto: #e6e9f0;
+  --texto-suave: #9aa4b8;
+  --acento: #7c5cff;
+  --acento-suave: rgba(124, 92, 255, 0.16);
+  --exito: #22c55e;
+  --error: #f87171;
+  --radio: 12px;
+  --sombra: 0 18px 40px -18px rgba(0, 0, 0, 0.85);
+
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  font: 16px/1.55 var(--sans);
+  color-scheme: dark;
+  color: var(--texto);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 500px at 80% -10%, rgba(124, 92, 255, 0.18), transparent 60%),
+    var(--bg);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 0.5rem;
+  line-height: 1.15;
+  color: #fff;
+  font-weight: 700;
+}
+
+h1 {
+  font-size: clamp(1.9rem, 4vw, 2.9rem);
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: 1.2rem;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--acento);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  max-width: 100%;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+code {
+  font-family: ui-monospace, Consolas, monospace;
+  background: var(--superficie-2);
+  border-radius: 6px;
+  padding: 0.1em 0.4em;
+  font-size: 0.9em;
+}
+
+/* ============================================
+   DISEÑO RESPONSIVE GLOBAL
+   ============================================
+   Aquí van los ajustes base para móvil y tablet.
+   Los layouts concretos (navbar, paneles, datos)
+   ajustan sus medidas en App.css.
+   ============================================ */
+
+/* Tablet y móvil grande: tipografía ligeramente menor. */
+@media (max-width: 760px) {
+  :root {
+    font-size: 15px;
+  }
+
+  h1 {
+    font-size: clamp(1.7rem, 7vw, 2.3rem);
+  }
+}
+
+/* Móvil: se reduce el brillo decorativo del fondo para ahorrar pintado. */
+@media (max-width: 560px) {
+  :root {
+    font-size: 14.5px;
+  }
+
+  body {
+    background:
+      radial-gradient(560px 320px at 85% -10%, rgba(124, 92, 255, 0.14), transparent 60%),
+      var(--bg);
+  }
+}
+
+/* Respeta la preferencia del sistema de reducir animaciones. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

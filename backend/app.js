@@ -10,6 +10,7 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const path = require('path');
 const authRoutes = require('./routes/authRoutes');
+const sesionAdminRoutes = require('./routes/sesionAdminRoutes');
 const productoRoutes = require('./routes/productoRoutes');
 
 // ============================================
@@ -54,6 +55,7 @@ app.get('/api/health', (req, res) => {
 
 // Rutas de autenticación.
 app.use('/auth', authRoutes);
+app.use('/admin', sesionAdminRoutes);
 
 // Rutas de productos.
 app.use('/productos', productoRoutes);

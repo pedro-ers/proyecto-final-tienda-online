@@ -6,9 +6,10 @@
 // correcto. NO define rutas ni verifica tokens: eso corresponde
 // a authRoutes.js y a los middlewares.
 //
-// Endpoints previstos (cuando authRoutes.js esté implementado):
+// Endpoints:
 //   POST /registro  -> crear un usuario con rol "cliente"
 //   POST /login     -> validar credenciales y entregar un JWT
+//   GET  /sesion    -> devolver el usuario dueño del token (protegido)
 //
 // Reglas del proyecto que se respetan aquí:
 //   - El registro SIEMPRE crea rol "cliente" (se ignora el body).
@@ -253,5 +254,57 @@ const login = async (req, res) => {
     }
 };
 
-module.exports = { registro, login };
+// ------------------------------------------------------------
+// GET /sesion
+// Requiere authMiddleware, que deja req.usuario = { id, rol }.
+//   200 -> { usuario } con los datos públicos (sin password)
+//   401 -> token ausente, inválido o expirado (lo responde el middleware)
+//   401 -> el usuario del token ya no existe en la base de datos
+//   500 -> error inesperado
+// ------------------------------------------------------------
+const sesion = async (req, res) => {
+    try {
+        // El middleware ya validó el token; si faltara el id sería un
+        // contrato roto, así que se responde como no autorizado.
+        const { id } = req.usuario || {};
+
+        if (!id) {
+            return res.status(401).json({
+                mensaje: 'No autenticado'
+            });
+        }
+
+        // Se busca al usuario real: el token puede seguir firmado pero
+        // la cuenta pudo haberse eliminado después de emitirlo.
+        // El password tiene select:false, así que no se trae.
+        const usuario = await Usuario.findById(id);
+
+        if (!usuario) {
+            return res.status(401).json({
+                mensaje: 'La sesión ya no es válida'
+            });
+        }
+
+        // La sesión no debe cachearse: cada validación consulta el estado real.
+        res.set('Cache-Control', 'no-store');
+        return res.status(200).json({
+            usuario: datosPublicos(usuario)
+        });
+
+    } catch (error) {
+        // Un id mal formado hace que findById lance CastError. Eso es
+        // un token inválido, no un fallo del servidor: 401.
+        if (error.name === 'CastError') {
+            return res.status(401).json({
+                mensaje: 'La sesión ya no es válida'
+            });
+        }
+
+        return responderErrorInterno(res, 'sesion', error);
+    }
+};
+
+module.exports = { registro, login, sesion };
+
+// hola siclary
 

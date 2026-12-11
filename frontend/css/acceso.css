@@ -1,0 +1,401 @@
+.acceso {
+    display: grid;
+    grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+    min-height: 100dvh;
+    background: var(--blanco);
+    color: var(--grafito);
+}
+
+.acceso-columna {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 26rem);
+    grid-template-rows: auto 1fr auto;
+    justify-content: center;
+    padding: clamp(1.5rem, 3.5vw, 3.5rem) clamp(1.5rem, 4.5vw, 4.25rem) clamp(1.25rem, 3vw, 2.75rem);
+}
+
+.acceso-marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.72rem;
+    font-size: 1.35rem;
+    font-weight: 850;
+    letter-spacing: 0.15em;
+    animation: acceso-entrada 420ms var(--curva) both;
+}
+
+.acceso-simbolo {
+    position: relative;
+    display: grid;
+    width: 2.42rem;
+    aspect-ratio: 1;
+    place-content: center;
+    clip-path: polygon(0 0, 80% 0, 100% 20%, 100% 100%, 0 100%);
+    background: var(--grafito);
+    color: var(--blanco);
+    font-size: 1.15rem;
+    font-style: italic;
+    letter-spacing: 0;
+}
+
+.acceso-simbolo::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 0.17rem;
+    background: var(--azul);
+    content: '';
+}
+
+.acceso-columna::after {
+    position: absolute;
+    top: clamp(4rem, 10vh, 6rem);
+    right: 0.75rem;
+    width: clamp(1.85rem, 5.2vw, 4.2rem);
+    height: 1.25rem;
+    border-top: 1px solid var(--borde-campo);
+    border-left: 1px solid var(--borde-campo);
+    box-shadow: 0 -0.32rem 0 -0.23rem var(--azul-suave);
+    transform: skewX(-45deg);
+    pointer-events: none;
+    content: '';
+}
+
+.acceso-contenido {
+    align-self: center;
+    margin-block: clamp(2.5rem, 6vh, 5rem);
+}
+
+.acceso-titulo {
+    animation: acceso-entrada 420ms 75ms var(--curva) both;
+}
+
+.acceso-contenido h1 {
+    max-width: 10ch;
+    margin: 0;
+    font-size: clamp(2.4rem, 4.1vw, 4rem);
+    font-weight: 805;
+    line-height: 0.99;
+    letter-spacing: -0.065em;
+}
+
+.acceso-contenido h1::before {
+    display: block;
+    width: var(--s-7);
+    height: 0.22rem;
+    margin-bottom: var(--s-5);
+    background: var(--ambar);
+    content: '';
+}
+
+.acceso-intro {
+    margin-top: var(--s-4);
+    color: var(--texto-secundario);
+}
+
+.acceso-formulario,
+.acceso-verificacion {
+    display: grid;
+    gap: var(--s-4);
+    margin-top: var(--s-7);
+    animation: acceso-entrada 420ms 150ms var(--curva) both;
+}
+
+.acceso-campo {
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.86rem;
+    font-weight: 680;
+}
+
+.acceso-entrada {
+    position: relative;
+}
+
+.acceso-formulario input:not([type='file']) {
+    min-height: 3.2rem;
+    padding-inline: 2.6rem var(--s-3);
+    border-radius: var(--radio);
+    background: var(--superficie-tenue);
+    font-size: 1rem;
+    font-weight: 480;
+}
+
+.acceso-formulario input[name='password'] {
+    padding-inline-end: 6rem;
+}
+
+.acceso-formulario input:not(:disabled):focus-visible {
+    border-color: var(--azul);
+    outline: 2px solid var(--azul);
+    outline-offset: 2px;
+    background: var(--blanco);
+}
+
+.acceso-formulario input[aria-invalid='true'] {
+    border-color: var(--rojo-tinta);
+    background: var(--rojo-suave);
+}
+
+.acceso-error-campo {
+    color: var(--rojo-tinta);
+    font-size: 0.78rem;
+    font-weight: 540;
+}
+
+.acceso-icono {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+}
+
+.acceso-entrada > .acceso-icono {
+    position: absolute;
+    top: 50%;
+    left: 0.9rem;
+    z-index: 1;
+    color: var(--acero);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.acceso-entrada:focus-within > .acceso-icono {
+    color: var(--azul-oscuro);
+}
+
+.acceso-icono::before,
+.acceso-icono::after {
+    position: absolute;
+    content: '';
+}
+
+.acceso-icono--correo::before {
+    inset: 0.2rem 0.05rem;
+    border: 1.5px solid currentColor;
+    border-radius: 0.12rem;
+}
+
+.acceso-icono--correo::after {
+    top: 0.23rem;
+    left: 0.32rem;
+    width: 0.37rem;
+    height: 0.37rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+}
+
+.acceso-icono--candado::before {
+    inset: 0.42rem 0.13rem 0.1rem;
+    border: 1.5px solid currentColor;
+    border-radius: 0.12rem;
+}
+
+.acceso-icono--candado::after {
+    inset: 0.1rem 0.3rem 0.57rem;
+    border: 1.5px solid currentColor;
+    border-bottom: 0;
+    border-radius: 0.25rem 0.25rem 0 0;
+}
+
+.acceso-revelar {
+    position: absolute;
+    top: 50%;
+    right: 0.38rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.5rem;
+    padding-inline: 0.5rem;
+    border: 0;
+    border-radius: var(--radio-pequeno);
+    background: transparent;
+    color: var(--azul-oscuro);
+    font-size: 0.75rem;
+    font-weight: 670;
+    transform: translateY(-50%);
+}
+
+.acceso-revelar:hover {
+    background: var(--azul-suave);
+}
+
+.acceso-icono--ojo::before,
+.acceso-icono--oculto::before {
+    inset: 0.24rem 0.02rem;
+    border: 1.5px solid currentColor;
+    border-radius: 75% 75%;
+}
+
+.acceso-icono--ojo::after {
+    inset: 0.39rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.acceso-icono--oculto::after {
+    top: 0.46rem;
+    left: 0.02rem;
+    width: 1rem;
+    height: 1.5px;
+    background: currentColor;
+    transform: rotate(-42deg);
+}
+
+.acceso-formulario .acceso-entrar {
+    justify-content: space-between;
+    min-height: 3.2rem;
+    margin-top: 0.2rem;
+    padding-inline: var(--s-4);
+    font-size: 0.95rem;
+}
+
+.acceso-flecha {
+    font-size: 1.25rem;
+    line-height: 1;
+    transition: transform var(--rapida) var(--curva);
+}
+
+.acceso-entrar:not(:disabled):hover .acceso-flecha {
+    transform: translateX(3px);
+}
+
+.acceso-entrar[aria-busy='true'] {
+    opacity: 1;
+    background: var(--azul-oscuro);
+}
+
+.acceso-cargando {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid rgb(255 255 255 / 43%);
+    border-top-color: var(--blanco);
+    border-radius: 50%;
+    animation: acceso-giro 680ms linear infinite;
+}
+
+.acceso-aviso {
+    padding: var(--s-3) var(--s-4);
+    border-inline-start: 3px solid var(--rojo-tinta);
+    border-radius: var(--radio-pequeno);
+    background: var(--rojo-suave);
+    color: var(--rojo-tinta);
+    overflow-wrap: anywhere;
+    font-size: 0.86rem;
+}
+
+.acceso-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+}
+
+.acceso-pie {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--borde);
+    color: var(--texto-secundario);
+    font-size: 0.76rem;
+}
+
+.acceso-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--grafito);
+    color: var(--blanco);
+}
+
+.acceso-hero::before {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    background: url('../admin/acceso-hardware.jpg') center 42% / cover no-repeat;
+    content: '';
+    animation: acceso-imagen 750ms 60ms var(--curva) both;
+}
+
+.acceso-hero::after {
+    position: absolute;
+    top: clamp(1.6rem, 7vh, 4.25rem);
+    right: clamp(1.5rem, 4vw, 4rem);
+    width: clamp(2rem, 12vw, 9.5rem);
+    height: 1.3rem;
+    border-top: 1px solid rgb(255 184 0 / 66%);
+    border-right: 1px solid rgb(255 184 0 / 66%);
+    opacity: 0.42;
+    transform: skewX(-42deg);
+    pointer-events: none;
+    animation: acceso-circuito 6s 800ms ease-in-out 2 both;
+    content: '';
+}
+
+.acceso-editorial {
+    width: fit-content;
+    max-width: calc(100% - 3rem);
+    margin: clamp(2rem, 9vh, 6.5rem) 0 0 clamp(1.5rem, 4.6vw, 5rem);
+    animation: acceso-entrada 520ms 240ms var(--curva) both;
+}
+
+.acceso-editorial p {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: var(--s-2);
+    color: var(--ambar);
+    font-size: 0.72rem;
+    font-weight: 720;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.acceso-editorial h2 {
+    margin: 0;
+    font-size: clamp(1.65rem, 3.2vw, 3.15rem);
+    font-weight: 740;
+    letter-spacing: -0.045em;
+    line-height: 1.07;
+}
+
+@keyframes acceso-entrada {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes acceso-imagen {
+    from { opacity: 0.35; transform: scale(1.025); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes acceso-giro {
+    to { transform: rotate(1turn); }
+}
+
+@keyframes acceso-circuito {
+    0%, 100% { opacity: 0.42; }
+    50% { opacity: 0.82; }
+}
+
+@media (max-width: 54rem) {
+    .acceso {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .acceso-hero {
+        display: none;
+    }
+
+    .acceso-columna {
+        padding: clamp(1.25rem, 6vw, 3.25rem);
+    }
+
+    .acceso-contenido h1 {
+        font-size: clamp(2.5rem, 8vw, 3.5rem);
+    }
+}
