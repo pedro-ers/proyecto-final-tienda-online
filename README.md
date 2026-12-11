@@ -64,7 +64,7 @@ La foto se guarda en `backend/uploads/` y en la base de datos queda su ruta rela
 Error:
 
 ```json
-{ "success": false, "message": "El precio debe ser mayor que 0" }
+{ "success": false, "mensaje": "El precio debe ser mayor que 0" }
 ```
 
 | Código | Cuándo |

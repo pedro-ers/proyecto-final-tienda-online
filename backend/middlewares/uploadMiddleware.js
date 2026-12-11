@@ -59,19 +59,19 @@ const subirImagen = (req, res, next) => {
             if (error.code === 'LIMIT_FILE_SIZE') {
                 return res.status(400).json({
                     success: false,
-                    message: 'La imagen no puede superar los 5 MB.'
+                    mensaje: 'La imagen no puede superar los 5 MB.'
                 });
             }
 
             return res.status(400).json({
                 success: false,
-                message: 'Error al subir la imagen.'
+                mensaje: 'Error al subir la imagen.'
             });
         }
 
         return res.status(400).json({
             success: false,
-            message: error.message
+            mensaje: error.message
         });
     });
 };

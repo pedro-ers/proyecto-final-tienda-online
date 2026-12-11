@@ -5,10 +5,10 @@ const Producto = require('../models/Producto');
 
 const carpetaUploads = path.join(__dirname, '..', 'uploads');
 
-const fallo = (res, codigo, message) => {
+const fallo = (res, codigo, mensaje) => {
     return res.status(codigo).json({
         success: false,
-        message
+        mensaje
     });
 };
 
@@ -152,7 +152,7 @@ exports.crear = async (req, res) => {
 
         res.status(201).json({
             success: true,
-            message: 'Producto creado',
+            mensaje: 'Producto creado',
             data: producto
         });
     } catch (error) {
@@ -206,7 +206,7 @@ exports.actualizar = async (req, res) => {
 
         res.status(200).json({
             success: true,
-            message: 'Producto actualizado',
+            mensaje: 'Producto actualizado',
             data: producto
         });
     } catch (error) {
@@ -241,7 +241,7 @@ exports.eliminar = async (req, res) => {
 
         res.status(200).json({
             success: true,
-            message: 'Producto eliminado correctamente'
+            mensaje: 'Producto eliminado correctamente'
         });
     } catch (error) {
         console.error(error);
