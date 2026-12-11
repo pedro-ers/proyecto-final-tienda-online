@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrito</title>
+    <link rel="stylesheet" href="../css/cliente.css">
+</head>
+<body class="cliente">
+    <main class="cliente-contenedor">
+        <header class="cliente-titulo">
+            <h1>Carrito</h1>
+            <p>Revisa tus productos antes de realizar el pedido.</p>
+        </header>
+
+        <div id="avisos"></div>
+
+        <section class="tarjeta" aria-labelledby="carrito-titulo">
+            <div class="tarjeta-cabecera">
+                <span id="carrito-titulo">Productos</span>
+                <span class="contador" id="carrito-contador">0</span>
+            </div>
+
+            <div id="carrito-vacio" class="vacio" hidden>
+                Tu carrito está vacío. <a href="../index.html">Explorar el catálogo</a>
+            </div>
+
+            <div id="carrito-contenido">
+                <div class="tabla-contenedor">
+                    <table class="tabla">
+                        <thead>
+                            <tr>
+                                <th scope="col">Producto</th>
+                                <th scope="col">Precio</th>
+                                <th scope="col">Cantidad</th>
+                                <th scope="col">Subtotal</th>
+                                <th scope="col">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="carrito-cuerpo"></tbody>
+                    </table>
+                </div>
+
+                <div class="pie-carrito">
+                    <div class="total-carrito">
+                        <span id="carrito-pie"></span>
+                        <strong id="carrito-total">RD$0.00</strong>
+                    </div>
+                    <div class="herramientas">
+                        <button type="button" class="boton boton-sec" id="btn-vaciar">Vaciar carrito</button>
+                        <button type="button" class="boton" id="btn-pedido">Realizar pedido</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="../js/carrito.js"></script>
+</body>
+</html>
