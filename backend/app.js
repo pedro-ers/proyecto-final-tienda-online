@@ -10,6 +10,8 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const authRoutes = require('./routes/authRoutes');
 const pedidoRoutes = require('./routes/pedidoRoutes');
+const sesionAdminRoutes = require('./routes/sesionAdminRoutes');
+
 
 // ============================================
 // CONFIGURACIÓN INICIAL
@@ -17,7 +19,7 @@ const pedidoRoutes = require('./routes/pedidoRoutes');
 
 const app = express();
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3001;
 
 // ============================================
 // MIDDLEWARES GLOBALES
@@ -50,6 +52,7 @@ app.get('/api/health', (req, res) => {
 
 // Rutas de autenticación.
 app.use('/auth', authRoutes);
+app.use('/admin', sesionAdminRoutes);
 
 // Rutas de pedidos del cliente (mismo estilo que /auth: sin prefijo /api).
 app.use('/pedidos', pedidoRoutes);
