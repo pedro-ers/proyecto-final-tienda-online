@@ -15,7 +15,6 @@ const crearPedidoAdminRouter = require('./routes/pedidoAdminRoutes');
 const Pedido = require('./models/Pedido');
 const sesionAdminRoutes = require('./routes/sesionAdminRoutes');
 const productoRoutes = require('./routes/productoRoutes');
-const Pedido = require('./models/Pedido');
 
 // ============================================
 // CONFIGURACIÓN INICIAL
@@ -71,9 +70,6 @@ app.use('/pedidos', crearPedidoAdminRouter(Pedido));
 
 // Pedidos del cliente (POST /pedidos y GET /pedidos/mis-pedidos).
 app.use('/pedidos', pedidoRoutes);
-
-// Rutas de pedidos del admin: GET /pedidos y PUT /pedidos/:id/estado.
-app.use('/pedidos', crearPedidoAdminRouter(Pedido));
 
 // Rutas de productos.
 app.use('/productos', productoRoutes);
