@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
+import { EVENTO_CARRITO, unidadesCarrito } from '../services/carrito'
 
 // Barra de navegación de la tienda.
 // Muestra opciones según la sesión y el rol: el enlace al panel solo
@@ -7,6 +9,18 @@ import { useAuth } from '../context/useAuth'
 export default function BarraNavegacion() {
   const { usuario, esAdmin, logout } = useAuth()
   const navigate = useNavigate()
+  const [unidades, setUnidades] = useState(unidadesCarrito)
+
+  // Contador del carrito, también si cambia en otra pestaña
+  useEffect(() => {
+    const actualizar = () => setUnidades(unidadesCarrito())
+    window.addEventListener(EVENTO_CARRITO, actualizar)
+    window.addEventListener('storage', actualizar)
+    return () => {
+      window.removeEventListener(EVENTO_CARRITO, actualizar)
+      window.removeEventListener('storage', actualizar)
+    }
+  }, [])
 
   const cerrarSesion = () => {
     logout()
@@ -34,7 +48,11 @@ export default function BarraNavegacion() {
       <nav className="navbar-enlaces" aria-label="Navegación de la tienda">
         {esAdmin && <NavLink to="/admin">Panel admin</NavLink>}
         <NavLink to="/catalogo">Catálogo</NavLink>
-        {!esAdmin && <a href="/pages/carrito.html">Carrito</a>}
+        {!esAdmin && (
+          <a href="/pages/carrito.html">
+            Carrito{unidades > 0 && <span className="contador-carrito">{unidades}</span>}
+          </a>
+        )}
 
         {usuario ? (
           <>

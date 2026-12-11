@@ -115,6 +115,16 @@
   padding: 0.75rem;
 }
 
+.foto-vacia {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--superficie-2);
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
 .tarjeta-cuerpo {
   padding: 0.9rem 1rem 0.4rem;
 }
@@ -168,14 +178,62 @@
   white-space: nowrap;
 }
 
-.boton-agregar-agregado {
+.btn.boton-agregar-agregado {
   background: var(--exito);
   border-color: var(--exito);
 }
 
-.boton-agregar-sin-stock {
+.btn.boton-agregar-sin-stock {
   background: var(--error);
   border-color: var(--error);
+}
+
+/* Aviso y contador del carrito */
+
+.contador-carrito {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  margin-left: 0.35rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--acento);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.aviso-carrito-zona {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 20;
+}
+
+.aviso-carrito {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--borde);
+  border-left: 4px solid var(--exito);
+  border-radius: 10px;
+  background: var(--superficie-2);
+  box-shadow: var(--sombra);
+  animation: aviso-entra 0.2s ease-out;
+}
+
+.aviso-carrito a {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@keyframes aviso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 /* Detalle */
@@ -273,6 +331,11 @@
   .catalogo-grilla {
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: 0.9rem;
+  }
+
+  .aviso-carrito-zona {
+    left: 1rem;
+    right: 1rem;
   }
 
 }

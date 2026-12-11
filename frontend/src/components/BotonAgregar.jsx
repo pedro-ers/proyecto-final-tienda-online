@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Carrito } from '../../cliente/almacen.js'
+import { agregarAlCarrito } from '../services/carrito'
 
 const TEXTOS = {
   listo: 'Agregar al carrito',
@@ -18,7 +18,7 @@ export default function BotonAgregar({ producto, cantidad = 1, className = '' })
   }, [estado])
 
   const agregar = () => {
-    setEstado(Carrito.agregar(producto, cantidad) ? 'agregado' : 'sin-stock')
+    setEstado(agregarAlCarrito(producto, cantidad) ? 'agregado' : 'sin-stock')
   }
 
   return (

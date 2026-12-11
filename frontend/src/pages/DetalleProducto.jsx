@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { dinero } from '../../cliente/utiles.js'
 import BotonAgregar from '../components/BotonAgregar'
-import { obtenerProducto, precio, urlImagen } from '../services/productos'
+import FotoProducto from '../components/FotoProducto'
+import { obtenerProducto } from '../services/productos'
 import './Catalogo.css'
 
 export default function DetalleProducto() {
@@ -58,21 +60,21 @@ export default function DetalleProducto() {
 
       <div className="detalle-grilla">
         <div className="detalle-foto">
-          <img src={urlImagen(producto.imagen)} alt={producto.nombre} />
+          <FotoProducto producto={producto} />
         </div>
 
         <div className="detalle-info">
           <span className="tarjeta-categoria">{producto.categoria}</span>
           <h1>{producto.nombre}</h1>
-          <p className="detalle-precio">{precio(producto.precio)}</p>
+          <p className="detalle-precio">{dinero(producto.precio)}</p>
           <p className="detalle-descripcion">{producto.descripcion}</p>
 
           <p className={`detalle-stock ${agotado ? 'detalle-stock-agotado' : ''}`}>
             {agotado ? 'Agotado' : `${producto.stock} disponibles`}
           </p>
 
-          {!agotado && (
-            <div className="detalle-compra">
+          <div className="detalle-compra">
+            {!agotado && (
               <div className="cantidad" aria-label="Cantidad">
                 <button
                   type="button"
@@ -92,9 +94,9 @@ export default function DetalleProducto() {
                   +
                 </button>
               </div>
-              <BotonAgregar producto={producto} cantidad={cantidad} />
-            </div>
-          )}
+            )}
+            <BotonAgregar producto={producto} cantidad={cantidad} />
+          </div>
 
           <a className="detalle-carrito" href="/pages/carrito.html">
             Ver carrito

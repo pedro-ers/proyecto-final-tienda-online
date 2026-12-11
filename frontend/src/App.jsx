@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import AvisoCarrito from './components/AvisoCarrito'
 import BarraNavegacion from './components/BarraNavegacion'
 import RutaProtegida from './components/RutaProtegida'
 import { useAuth } from './context/useAuth'
@@ -119,6 +120,7 @@ export default function App() {
       )}
 
       {!enAdmin && !enAuth && <Footer />}
+      {!enAdmin && !enAuth && <AvisoCarrito />}
     </div>
   )
 }

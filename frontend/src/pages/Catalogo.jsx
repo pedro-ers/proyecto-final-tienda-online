@@ -1,12 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { dinero } from '../../cliente/utiles.js'
 import BotonAgregar from '../components/BotonAgregar'
-import {
-  listarCategorias,
-  listarProductos,
-  precio,
-  urlImagen,
-} from '../services/productos'
+import FotoProducto from '../components/FotoProducto'
+import { listarCategorias, listarProductos } from '../services/productos'
 import './Catalogo.css'
 
 function TarjetaProducto({ producto }) {
@@ -16,7 +13,7 @@ function TarjetaProducto({ producto }) {
     <article className="tarjeta">
       <Link className="tarjeta-enlace" to={`/producto/${producto._id}`}>
         <div className="tarjeta-foto">
-          <img src={urlImagen(producto.imagen)} alt={producto.nombre} loading="lazy" />
+          <FotoProducto producto={producto} lazy />
         </div>
         <div className="tarjeta-cuerpo">
           <span className="tarjeta-categoria">{producto.categoria}</span>
@@ -25,7 +22,7 @@ function TarjetaProducto({ producto }) {
       </Link>
       <div className="tarjeta-pie">
         <div>
-          <p className="tarjeta-precio">{precio(producto.precio)}</p>
+          <p className="tarjeta-precio">{dinero(producto.precio)}</p>
           {pocas && <p className="tarjeta-stock">Quedan {producto.stock}</p>}
         </div>
         <BotonAgregar producto={producto} className="btn-sm" />
