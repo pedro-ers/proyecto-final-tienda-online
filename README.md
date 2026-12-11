@@ -11,10 +11,10 @@ NEXO es una tienda en línea con dos tipos de usuario. El **cliente** se registr
 
 | Integrante | Matrícula | Área | Responsabilidad |
 | --- | --- | --- | --- |
-| Pedro Emmanuel Rosario Sánchez | [MATRÍCULA] | 1 · Autenticación y usuarios | Modelo `Usuario`, registro, login, JWT, roles y middlewares; pantallas de registro e inicio de sesión; base del frontend. |
-| Robert Subervi | [MATRÍCULA] | 2 · Productos y catálogo | Modelo `Producto`, CRUD con foto (multer), búsqueda y filtro; pantallas de catálogo y detalle. |
-| Jolfreilyn Amancio | [MATRÍCULA] | 3 · Carrito y pedidos | Modelo `Pedido`, creación de pedidos, descuento de stock e historial; pantallas de carrito y Mis pedidos. |
-| Oskarling Moises Mendez Mercedes | [MATRÍCULA] | 4 · Panel de administración y documentación | Panel admin (productos y pedidos), cambio de estado de pedidos, seed, README e informe. |
+| Pedro Emmanuel Rosario Sánchez | [2025-1079] | 1 · Autenticación y usuarios | Modelo `Usuario`, registro, login, JWT, roles y middlewares; pantallas de registro e inicio de sesión; base del frontend. |
+| Robert Subervi | [2024-2488] | 2 · Productos y catálogo | Modelo `Producto`, CRUD con foto (multer), búsqueda y filtro; pantallas de catálogo y detalle. |
+| Jolfreilyn Amancio | [2025-1060] | 3 · Carrito y pedidos | Modelo `Pedido`, creación de pedidos, descuento de stock e historial; pantallas de carrito y Mis pedidos. |
+| Oskarling Moises Mendez Mercedes | [2025-1058] | 4 · Panel de administración y documentación | Panel admin (productos y pedidos), cambio de estado de pedidos, seed, README e informe. |
 
 ## Tecnologías
 
