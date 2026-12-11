@@ -41,15 +41,50 @@ cd backend
 npm install
 ```
 
-Crea el archivo de variables de entorno a partir del ejemplo y complétalo:
+Crea `backend/.env` a partir de `backend/.env.example` y completa al menos:
 
 ```bash
-npm --prefix frontend run dev
+MONGODB_URI=mongodb://127.0.0.1:27017/nexo
+JWT_SECRET=una-clave-larga-y-propia
 ```
 
-El panel está en `http://127.0.0.1:5173/admin` (la ruta antigua `pages/admin.html` redirige allí). Usa la API local en `http://127.0.0.1:3000` durante el desarrollo. Si el backend corre en otro origen, configurar `VITE_API_URL` en `frontend/.env` y reiniciar Vite. El panel solicita `/productos` de forma predeterminada. Si el equipo monta productos bajo `/api/productos`, configurar `VITE_PRODUCTOS_RUTA=/api/productos`.
+Después inicia la API:
 
-Para cargar los datos de prueba, ejecutar `npm run seed` desde `backend` con la conexión apuntando a una base desechable. El seed borra los pedidos, los usuarios y los productos existentes, y vuelve a crear los usuarios y los productos.
+```bash
+npm run dev
+```
+
+El backend queda en `http://localhost:3000`. Si usas MongoDB Atlas, coloca allí tu cadena de conexión y permite tu IP en *Network Access*.
+
+### 2. Frontend
+
+En otra terminal, desde la raíz del proyecto:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Abre `http://localhost:5173`. En desarrollo, Vite redirige las peticiones a la API (`/auth`, `/productos`, `/pedidos`, `/admin`, `/uploads`) hacia `http://localhost:3000`, así que no hace falta configurar nada más mientras el backend use ese puerto.
+
+El panel está en `http://localhost:5173/admin` (la ruta antigua `pages/admin.html` redirige allí). Si el backend corre en otro origen, crea `frontend/.env` con `VITE_API_URL=http://tu-servidor:puerto` y reinicia Vite. El panel solicita `/productos` de forma predeterminada; si se monta bajo otra ruta, define `VITE_PRODUCTOS_RUTA`.
+
+### 3. Datos de prueba
+
+En otra terminal, desde `backend`:
+
+```bash
+npm run seed
+```
+
+El seed **borra los pedidos, los usuarios y los productos existentes** y crea las dos cuentas de prueba y los 6 productos del catálogo. Úsalo solo con una base desechable.
+
+### 4. Probar el proyecto
+
+1. Entra a `http://localhost:5173/login` con una de las [credenciales de prueba](#credenciales-de-prueba).
+2. Como cliente: explora el catálogo, agrega productos al carrito, realiza un pedido y revísalo en **Mis pedidos**.
+3. Como administrador: entra al panel, crea un producto con foto y cambia el estado de un pedido.
 
 ## Backend de autenticación y usuarios
 
@@ -141,33 +176,6 @@ curl http://localhost:3000/auth/sesion \
   -H "Authorization: Bearer <token>"
 ```
 
-### Seed de usuarios
-
-`npm run seed` borra los pedidos y los usuarios existentes y crea **únicamente** las cuentas documentadas. Puede ejecutarse varias veces sin duplicar registros.
-
-| Cuenta | Email | Contraseña | Rol |
-| --- | --- | --- | --- |
-| Administrador | `admin@tienda.com` | `admin123` | `admin` |
-| Cliente de prueba | `cliente@tienda.com` | `cliente123` | `cliente` |
-
-### Pruebas del backend
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Abre `http://localhost:5173`. En desarrollo, Vite redirige las peticiones a la API (`/auth`, `/productos`, `/pedidos`, `/admin`, `/uploads`) hacia `http://localhost:3000`, así que no hace falta configurar nada más mientras el backend use el puerto 3000.
-
-> Si ejecutas el backend en otro puerto u otro servidor, crea `frontend/.env` con `VITE_API_URL=http://tu-servidor:puerto` y reinicia Vite.
-
-### 3. Probar el proyecto
-
-1. Entra a `http://localhost:5173/login` con una de las [credenciales de prueba](#credenciales-de-prueba).
-2. Como cliente: explora el catálogo, agrega productos al carrito, realiza un pedido y revísalo en **Mis pedidos**.
-3. Como administrador: entra al panel, crea un producto con foto y cambia el estado de un pedido.
-
 ## Variables de entorno
 
 Definidas en `backend/.env` (el archivo `backend/.env.example` contiene los nombres sin valores). El archivo `.env` real **nunca** se sube al repositorio.
@@ -189,35 +197,32 @@ Las crea `npm run seed`.
 
 | Rol | Correo | Contraseña |
 | --- | --- | --- |
-| `POST /auth/login` | Valida la contraseña con bcrypt y devuelve `{ token, usuario }`. | Montado. Implementación del integrante 1. |
-| `GET /admin/sesion` | Verifica el JWT y el rol administrativo. | Montado. |
-| `GET /pedidos` | Devuelve el arreglo con todos los pedidos, mediante JWT y rol `admin`. | Montado en `/pedidos`. |
-| `PUT /pedidos/:id/estado` | Recibe `{ estado }` y modifica exclusivamente ese campo en el pedido. | Montado en `/pedidos`. |
-| `GET /productos` | Lee el catálogo que consume el inventario administrativo. | Montado en `/productos`. |
-| `POST /productos`, `PUT /productos/:id`, `DELETE /productos/:id` | Crean, editan y eliminan productos desde el panel. | Montados en `/productos` con JWT, rol `admin`, Multer y `/uploads`. |
+| Administrador | `admin@tienda.com` | `admin123` |
+| Cliente | `cliente@tienda.com` | `cliente123` |
+
+### Panel de administración
 
 El panel envía `Authorization: Bearer <token>` en las solicitudes autenticadas. El contexto de autenticación del frontend conserva el token y el usuario en `localStorage`, valida la sesión con `GET /auth/sesion` y elimina ambos datos al cerrar sesión. El servidor valida la firma, la vigencia y el rol antes de atender las rutas administrativas.
 
 Los estados admitidos son `pendiente`, `enviado` y `entregado`. GET devuelve `200` con un arreglo, incluido `[]`. PUT devuelve `200` con el pedido actualizado, `400` para un ID o estado inválido y `404` si el pedido no existe. Las rutas protegidas responden `401` si el token falta o es inválido y `403` si el usuario autenticado carece del rol `admin`.
 
-## Integración grupal
+## Integración
 
-El responsable de integrar puede preparar una rama de revisión desde `origin/main`, una vez que Robert publique su router y Jofry publique su modelo y sus rutas. Sustituir `RAMA_PEDIDOS` por el nombre remoto real de Jofry antes de ejecutar los comandos.
+Los módulos de autenticación, catálogo, carrito/pedidos y panel de administración ya están integrados en `main`. Para incorporar una rama nueva, actualiza `main`, fusiona la rama en una rama de revisión y comprueba los puntos siguientes antes de volver a `main`.
 
 ```bash
-git fetch origin --prune
-git switch -c codex/integracion-entrega origin/main
-git merge origin/oskar/panel-admin
-git merge origin/Robel-prod-catalogo
-git merge origin/RAMA_PEDIDOS
+git switch main
+git pull origin main
+git switch -c revision/nueva-rama
+git merge origin/NOMBRE_DE_LA_RAMA
 ```
 
 Revisar los siguientes puntos antes de solicitar la integración a `main`.
 
 1. **Productos.** Router montado en `/productos` y escrituras protegidas con `authMiddleware` y `soloRol('admin')` antes de Multer. El campo `multipart/form-data` es `imagen`, obligatorio al crear y opcional al editar. El backend devuelve `{ success, mensaje, data }`, guarda las fotos en `backend/uploads/` y las sirve bajo `/uploads` con `express.static`; en la edición sin archivo se conserva la foto anterior.
-2. **Pedidos.** Verificar que el modelo de Jofry exporte un modelo Mongoose con `_id`, `usuario`, `items`, `total`, `estado` y `fecha`, y que cada ítem tenga `producto`, `nombre`, `precio` y `cantidad`. Con el modelo ya publicado, importar `Pedido` y `crearPedidoAdminRouter` en `backend/app.js` y registrar `app.use('/pedidos', crearPedidoAdminRouter(Pedido))`. Si el router del cliente comparte prefijo, acordar el orden para que sus guardas generales no intercepten los dos endpoints administrativos.
+2. **Pedidos.** El modelo `Pedido` expone `_id`, `usuario`, `items`, `total`, `estado` y `fecha`, y cada ítem tiene `producto`, `nombre`, `precio` y `cantidad`. `backend/app.js` importa `Pedido` y `crearPedidoAdminRouter` y monta `app.use('/pedidos', crearPedidoAdminRouter(Pedido))` antes del router del cliente; las rutas no se solapan (`POST /` y `GET /mis-pedidos` son del cliente).
 3. **Sesión.** Alinear las pantallas compartidas con `POST /auth/login` y con las claves `token` y `usuario`, o adaptar la capa de sesión del panel al contrato final. Mantener `GET /admin/sesion` en el servidor para comprobar el rol administrativo.
-4. **Frontend.** Agregar `index.html` y las pantallas grupales publicadas a `build.rollupOptions.input` en `frontend/vite.config.js`, junto con `pages/admin.html`. Cambiar el script `dev` de `frontend/package.json` a `vite --open /` cuando la tienda esté lista. Confirmar que los enlaces de acceso y cierre de sesión apuntan a las pantallas correctas.
+4. **Frontend.** `frontend/vite.config.js` incluye `index.html`, `pages/admin.html`, `pages/carrito.html` y `pages/mis-pedidos.html` en `build.rollupOptions.input`. El proxy cubre `/auth`, `/productos`, `/pedidos`, `/admin` y `/uploads`.
 5. **Entrega.** Repetir la instalación con `npm ci`, ejecutar las pruebas y compilar. Con la base de prueba, validar login y roles, el CRUD con fotografía y la persistencia del cambio de estado del pedido antes de aprobar la rama de integración.
 
 ```bash
@@ -227,7 +232,7 @@ npm --prefix frontend run build
 
 El [informe del integrante 4](docs/informe-integrante-4.md) distingue las pruebas con MongoDB real de las pruebas con un sustituto de `Pedido` e incluye la secuencia para grabar el módulo.
 
-## Endpoints de productos
+## Endpoints de la API
 
 | Método | Ruta | Acción | Acceso |
 | --- | --- | --- | --- |
@@ -323,8 +328,10 @@ curl http://localhost:3000/pedidos/mis-pedidos \
 
 - El registro público **siempre** crea usuarios con rol `cliente`; cualquier rol enviado en el cuerpo se ignora.
 - Las contraseñas se guardan encriptadas con bcryptjs y nunca se devuelven en ninguna respuesta.
-- Al crear un pedido, el backend **recalcula el total** con los precios de la base de datos, no con los que envía el navegador.
-- Al crear un pedido se **descuenta el stock** de cada producto. Si no hay stock suficiente, el pedido se rechaza con `400` y un mensaje claro.
+- Al crear un pedido, el backend **recalcula el total** con los nombres y precios de MongoDB, no con los que envía el navegador.
+- Si el mismo producto aparece varias veces en `items`, sus cantidades se **suman antes de validar** el stock.
+- El stock se descuenta de forma **atómica** por producto (la condición es `stock >= cantidad`). Si no alcanza, el pedido se rechaza con `400` y se repone cualquier descuento previo; si el producto no existe, responde `404`.
+- Si falla el guardado del pedido después de descontar, el backend **revierte todos los descuentos** y responde `500`.
 - Un cliente solo puede ver sus propios pedidos; solo el administrador ve todos.
 - Las rutas de administración se protegen en el backend con los middlewares de JWT y de rol (`401` sin token, `403` si el rol no corresponde); ocultar botones en el frontend no es la protección.
 - Los estados de un pedido son `pendiente`, `enviado` y `entregado`.
@@ -348,10 +355,17 @@ curl http://localhost:3000/pedidos/mis-pedidos \
 │   ├── tests/                  # Pruebas con node:test
 │   └── uploads/                # Fotos de los productos
 └── frontend/
-    ├── index.html
+    ├── index.html              # Entrada de la tienda React
     ├── package.json
     ├── vite.config.js          # Servidor de desarrollo y proxy hacia la API
-    ├── src/                    # Tienda: catálogo, detalle, carrito, pedidos y autenticación
+    ├── pages/                  # Entradas HTML del panel y de carrito/pedidos
+    ├── src/
+    │   ├── pages/              # Login, registro, catálogo, detalle y perfil
+    │   ├── components/         # Barra, avisos, botones y fotos
+    │   ├── context/            # Sesión de autenticación
+    │   ├── services/           # Clientes de API y almacén del carrito
+    │   └── App.jsx             # Rutas de la tienda y del panel
+    ├── cliente/                # Carrito y Mis pedidos (React)
     ├── admin/                  # Panel de administración
     └── css/                    # Estilos propios
 ```
@@ -375,7 +389,7 @@ cd backend
 node --test
 
 # Frontend: análisis estático y compilación de producción
-cd frontend
+cd ../frontend
 npm run lint
 npm run build
 ```
