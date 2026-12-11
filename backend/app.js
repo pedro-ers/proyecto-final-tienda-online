@@ -11,6 +11,8 @@ const path = require('path');
 const { conectarDB } = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const pedidoRoutes = require('./routes/pedidoRoutes');
+const crearPedidoAdminRouter = require('./routes/pedidoAdminRoutes');
+const Pedido = require('./models/Pedido');
 const sesionAdminRoutes = require('./routes/sesionAdminRoutes');
 const productoRoutes = require('./routes/productoRoutes');
 
@@ -64,14 +66,11 @@ app.use('/admin', sesionAdminRoutes);
 // Rutas de pedidos del cliente (mismo estilo que /auth: sin prefijo /api).
 app.use('/pedidos', pedidoRoutes);
 
+// Rutas de pedidos del admin: GET /pedidos y PUT /pedidos/:id/estado.
+app.use('/pedidos', crearPedidoAdminRouter(Pedido));
+
 // Rutas de productos.
 app.use('/productos', productoRoutes);
-
-// Rutas pendientes de implementar (sin prefijo /api, según el enunciado):
-//
-// app.use('/pedidos', pedidoRoutes);
-//
-// Importar los archivos correspondientes cuando estén creados.
 
 // ============================================
 // MANEJO DE RUTAS Y ERRORES

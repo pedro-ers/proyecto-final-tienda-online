@@ -26,7 +26,7 @@ npm --prefix frontend run dev
 
 El panel está en `http://127.0.0.1:5173/admin` (la ruta antigua `pages/admin.html` redirige allí). Usa la API local en `http://127.0.0.1:3000` durante el desarrollo. Si el backend corre en otro origen, configurar `VITE_API_URL` en `frontend/.env` y reiniciar Vite. El panel solicita `/productos` de forma predeterminada. Si el equipo monta productos bajo `/api/productos`, configurar `VITE_PRODUCTOS_RUTA=/api/productos`.
 
-Para cargar los datos de prueba, ejecutar `npm run seed` desde `backend` con la conexión apuntando a una base desechable. El seed borra los usuarios y los productos existentes y vuelve a crearlos.
+Para cargar los datos de prueba, ejecutar `npm run seed` desde `backend` con la conexión apuntando a una base desechable. El seed borra los pedidos, los usuarios y los productos existentes, y vuelve a crear los usuarios y los productos.
 
 ## Backend de autenticación y usuarios
 
@@ -120,7 +120,7 @@ curl http://localhost:3000/auth/sesion \
 
 ### Seed de usuarios
 
-`npm run seed` borra los usuarios existentes y crea **únicamente** las cuentas documentadas. Puede ejecutarse varias veces sin duplicar registros.
+`npm run seed` borra los pedidos y los usuarios existentes y crea **únicamente** las cuentas documentadas. Puede ejecutarse varias veces sin duplicar registros.
 
 | Cuenta | Email | Contraseña | Rol |
 | --- | --- | --- | --- |
@@ -142,8 +142,8 @@ Las pruebas de autenticación usan el router y los middlewares reales con el mod
 | --- | --- | --- |
 | `POST /auth/login` | Valida la contraseña con bcrypt y devuelve `{ token, usuario }`. | Montado. Implementación del integrante 1. |
 | `GET /admin/sesion` | Verifica el JWT y el rol administrativo. | Montado. |
-| `GET /pedidos` | Devuelve el arreglo con todos los pedidos, mediante JWT y rol `admin`. | Router y controlador listos. Pendiente el modelo compartido y el montaje. |
-| `PUT /pedidos/:id/estado` | Recibe `{ estado }` y modifica exclusivamente ese campo en el pedido. | Router y controlador listos. Pendiente el modelo compartido y el montaje. |
+| `GET /pedidos` | Devuelve el arreglo con todos los pedidos, mediante JWT y rol `admin`. | Montado en `/pedidos`. |
+| `PUT /pedidos/:id/estado` | Recibe `{ estado }` y modifica exclusivamente ese campo en el pedido. | Montado en `/pedidos`. |
 | `GET /productos` | Lee el catálogo que consume el inventario administrativo. | Montado en `/productos`. |
 | `POST /productos`, `PUT /productos/:id`, `DELETE /productos/:id` | Crean, editan y eliminan productos desde el panel. | Montados en `/productos` con JWT, rol `admin`, Multer y `/uploads`. |
 

@@ -1,7 +1,7 @@
 // ============================================================
 // SEED DE DATOS DE PRUEBA
 // ------------------------------------------------------------
-// Borra los usuarios y los productos, y crea:
+// Borra los pedidos, los usuarios y los productos, y crea:
 //   - admin@tienda.com    / admin123    / rol admin
 //   - cliente@tienda.com  / cliente123  / rol cliente
 //   - 6 productos con foto (ver bloque de productos)
@@ -16,6 +16,7 @@ const Usuario = require('./models/Usuario');
 const { conectarDB, cerrarDB } = require('./config/db');
 const { hashearPassword } = require('./utils/password');
 const Producto = require('./models/Producto');
+const Pedido = require('./models/Pedido');
 
 // Datos de prueba acordados. Las contraseñas solo viven aquí
 // en texto plano; en la base de datos se guarda su hash.
@@ -125,6 +126,9 @@ const ejecutarSeed = async () => {
         // Reutiliza la misma conexión y el mismo modelo que la API.
         await conectarDB();
         console.log('MongoDB conectado para el seed');
+
+        await Pedido.deleteMany({});
+        console.log('- Pedidos eliminados');
 
         await sembrarUsuarios();
         await sembrarProductos();
