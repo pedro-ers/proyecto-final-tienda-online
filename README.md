@@ -144,8 +144,8 @@ Las pruebas de autenticación usan el router y los middlewares reales con el mod
 | `GET /admin/sesion` | Verifica el JWT y el rol administrativo. | Montado. |
 | `GET /pedidos` | Devuelve el arreglo con todos los pedidos, mediante JWT y rol `admin`. | Router y controlador listos. Pendiente el modelo compartido y el montaje. |
 | `PUT /pedidos/:id/estado` | Recibe `{ estado }` y modifica exclusivamente ese campo en el pedido. | Router y controlador listos. Pendiente el modelo compartido y el montaje. |
-| `GET /productos` | Lee el catálogo que consume el inventario administrativo. | Controlador publicado por Robert. Pendiente su router. |
-| `POST /productos`, `PUT /productos/:id`, `DELETE /productos/:id` | Crean, editan y eliminan productos desde el panel. | Controlador y Multer publicados por Robert. Pendientes su router y el montaje de fotografías. |
+| `GET /productos` | Lee el catálogo que consume el inventario administrativo. | Montado en `/productos`. |
+| `POST /productos`, `PUT /productos/:id`, `DELETE /productos/:id` | Crean, editan y eliminan productos desde el panel. | Montados en `/productos` con JWT, rol `admin`, Multer y `/uploads`. |
 
 El panel envía `Authorization: Bearer <token>` en las solicitudes autenticadas. El contexto de autenticación del frontend conserva el token y el usuario en `localStorage`, valida la sesión con `GET /auth/sesion` y elimina ambos datos al cerrar sesión. El servidor valida la firma, la vigencia y el rol antes de atender las rutas administrativas.
 
@@ -165,7 +165,7 @@ git merge origin/RAMA_PEDIDOS
 
 Revisar los siguientes puntos antes de solicitar la integración a `main`.
 
-1. **Productos.** Montar el router de Robert en `/productos`, o conservar `/api/productos` y configurar `VITE_PRODUCTOS_RUTA` con ese prefijo. Proteger las escrituras con `authMiddleware` y `soloRol('admin')` antes de Multer. El campo `multipart/form-data` es `imagen`, obligatorio al crear y opcional al editar. Robert devuelve `{ success, data }` y almacena rutas `uploads/...`. Servirlas bajo `/uploads` desde la carpeta `backend/uploads` con `express.static`, y conservar la foto anterior si la edición llega sin archivo.
+1. **Productos.** Router montado en `/productos` y escrituras protegidas con `authMiddleware` y `soloRol('admin')` antes de Multer. El campo `multipart/form-data` es `imagen`, obligatorio al crear y opcional al editar. El backend devuelve `{ success, mensaje, data }`, guarda las fotos en `backend/uploads/` y las sirve bajo `/uploads` con `express.static`; en la edición sin archivo se conserva la foto anterior.
 2. **Pedidos.** Verificar que el modelo de Jofry exporte un modelo Mongoose con `_id`, `usuario`, `items`, `total`, `estado` y `fecha`, y que cada ítem tenga `producto`, `nombre`, `precio` y `cantidad`. Con el modelo ya publicado, importar `Pedido` y `crearPedidoAdminRouter` en `backend/app.js` y registrar `app.use('/pedidos', crearPedidoAdminRouter(Pedido))`. Si el router del cliente comparte prefijo, acordar el orden para que sus guardas generales no intercepten los dos endpoints administrativos.
 3. **Sesión.** Alinear las pantallas compartidas con `POST /auth/login` y con las claves `token` y `usuario`, o adaptar la capa de sesión del panel al contrato final. Mantener `GET /admin/sesion` en el servidor para comprobar el rol administrativo.
 4. **Frontend.** Agregar `index.html` y las pantallas grupales publicadas a `build.rollupOptions.input` en `frontend/vite.config.js`, junto con `pages/admin.html`. Cambiar el script `dev` de `frontend/package.json` a `vite --open /` cuando la tienda esté lista. Confirmar que los enlaces de acceso y cierre de sesión apuntan a las pantallas correctas.

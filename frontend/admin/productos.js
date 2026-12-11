@@ -21,7 +21,8 @@ export async function guardarProducto(token, id, campos, archivo) {
 
     const ruta = id ? `${baseProductos}/${encodeURIComponent(id)}` : baseProductos;
     const respuesta = await pedir(ruta, { token, metodo: id ? 'PUT' : 'POST', datos });
-    return { registro: adaptarProducto(respuesta.data), mensaje: respuesta.message };
+    const mensaje = respuesta.mensaje || (id ? 'Producto actualizado' : 'Producto creado');
+    return { registro: adaptarProducto(respuesta.data), mensaje };
 }
 
 export function eliminarProducto(token, id) {

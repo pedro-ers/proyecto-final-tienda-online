@@ -120,8 +120,8 @@ export function RevisarEliminacion({ producto, token, cerrar, alCompletar }) {
         fijarEnviando(true);
         fijarFallo('');
         try {
-            const { message } = await eliminarProducto(token, producto.id);
-            alCompletar(message);
+            const { mensaje } = await eliminarProducto(token, producto.id);
+            alCompletar(mensaje || 'Producto eliminado');
         } catch (error) {
             fijarFallo(error.message);
         } finally {
