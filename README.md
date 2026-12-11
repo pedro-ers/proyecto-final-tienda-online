@@ -230,8 +230,6 @@ node --test
 npm --prefix frontend run build
 ```
 
-El [informe del integrante 4](docs/informe-integrante-4.md) distingue las pruebas con MongoDB real de las pruebas con un sustituto de `Pedido` e incluye la secuencia para grabar el módulo.
-
 ## Endpoints de la API
 
 | Método | Ruta | Acción | Acceso |
